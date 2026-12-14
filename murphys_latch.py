@@ -55,7 +55,7 @@ class MurphysLatch:
             "optional": {
                 "value": (ANY, {"tooltip": "任意类型输入（STRING/MODEL/LATENT/IMAGE…），自锁期间冻结复用。"}),
             },
-            "hidden": {"unique_id": "UNIQUE_ID"},
+            "hidden": {"unique_id": "UNIQUE_ID", "prompt": "PROMPT"},
         }
 
     RETURN_TYPES = (ANY,)
