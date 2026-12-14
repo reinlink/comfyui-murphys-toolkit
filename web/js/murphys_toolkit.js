@@ -306,10 +306,6 @@ function exclusiveMuteSet(node) {
     seen.add(id);
     const targets = downstreamTargets(id);
     if (targets.size > 1) continue; // 分支点：服务别人 → 不沉默、不向上
-    const on = g.getNodeById ? g.getNodeById(id) : null;
-    // 源头节点（无任何上游连线：常量/原语/加载器）不沉默，避免"一路沉默到输入端"
-    const hasInputs = on && (on.inputs || []).some((i2) => i2 && i2.link != null);
-    if (!hasInputs) continue;
     muteIds.push(id);
     if (on) {
       for (const i2 of on.inputs || []) {
