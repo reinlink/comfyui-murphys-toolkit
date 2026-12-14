@@ -1,17 +1,5 @@
 import { app } from "../../scripts/app.js";
-// 诊断标记写节点标题（前端只重写 document.title，不碰节点标题）
-function mxMark(nodeId, text) {
-  try {
-    const n = app.graph && app.graph.getNodeById ? app.graph.getNodeById(nodeId) : null;
-    if (n) n.title = text;
-  } catch (e) {}
-}
-let mxMarkTries = 0;
-const mxMarkTimer = setInterval(() => {
-  mxMarkTries++;
-  mxMark("747", "MX-LOADED");
-  if (mxMarkTries > 12) clearInterval(mxMarkTimer);
-}, 500);
+
 
 const NODE_TYPE = "ExternalPromptEnhancer";
 const IMG_LABELS = ["图一","图二","图三","图四","图五","图六","图七","图八","图九","图十","图十一","图十二"];
@@ -280,7 +268,7 @@ app.registerExtension({
     // 主通道：onExecuted 拿到完整输出（含普通 STRING），做回填 + 自动翻锁
     const latchHandle = function (output) {
       try {
-        mxMark(this.id, "MX-HANDLED:" + JSON.stringify(output || {}).slice(0, 40));
+
         const g = (n) => (this.widgets || []).find((w) => w.name === n);
         const en = g("启用自锁");
         if (!en || !en.value) return;
