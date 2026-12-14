@@ -324,6 +324,15 @@ function applyLatchMode(node) {
     const locked = !!(en && en.value && lk && lk.value);
     const prev = node.__mxMuted || [];
     const next = locked ? exclusiveMuteSet(node) : [];
+    if (locked && Date.now() - (node.__mxDbgTs || 0) > 5000) {
+      node.__mxDbgTs = Date.now();
+      try {
+        fetch("/externalprompt/mute_debug", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ node: String(node.id), next, prev, upstream: fullUpstreamIds(node) }),
+        }).catch(() => {});
+      } catch (e) {}
+    }
     const gph = app.graph;
     for (const id of prev) {
       if (next.indexOf(id) >= 0) continue;
@@ -473,19 +482,24 @@ function fullUpstreamIds(node) {
 app.registerExtension({
   name: "Murphys.Toolkit.LatchPoll",
   setup() {
-    // 刷新后清理陈旧 mute（__mxMuted 内存态丢失、序列化里残留的 mode=2）
-    setTimeout(() => {
+    // 刷新后清理陈旧 mute（重试到 graph 就绪为止：setup 早于 graph 加载）
+    let sweepTries = 0;
+    const sweepTimer = setInterval(() => {
+      sweepTries++;
       try {
-        for (const n of (app.graph && app.graph._nodes) || []) {
+        if (!app.graph) return;
+        let cleared = false;
+        for (const n of app.graph._nodes || []) {
           if (n.type !== LATCH_TYPE) continue;
           for (const id of fullUpstreamIds(n)) {
             const on = app.graph.getNodeById ? app.graph.getNodeById(id) : null;
-            if (on && on.mode === 2) { on.mode = 0; on.setDirtyCanvas && on.setDirtyCanvas(true, true); }
+            if (on && on.mode === 2) { on.mode = 0; on.setDirtyCanvas && on.setDirtyCanvas(true, true); cleared = true; }
           }
         }
-        app.graph && app.graph.setDirtyCanvas(true, true);
-      } catch (e) {}
-    }, 1500);
+        app.graph.setDirtyCanvas(true, true);
+        if (cleared || sweepTries > 20) clearInterval(sweepTimer);
+      } catch (e) { clearInterval(sweepTimer); }
+    }, 1000);
     setInterval(async () => {
       try {
         if (!app.graph) return;

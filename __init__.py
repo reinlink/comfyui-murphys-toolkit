@@ -76,6 +76,23 @@ async def ep_force_refresh(request):
     return web.json_response({"ok": True, "marked": ids})
 
 
+_MUTE_DEBUG: dict = {}
+
+
+@PromptServer.instance.routes.post("/externalprompt/mute_debug")
+async def ep_mute_debug(request):
+    try:
+        _MUTE_DEBUG.update(await request.json())
+    except Exception:
+        pass
+    return web.json_response({"ok": True})
+
+
+@PromptServer.instance.routes.get("/externalprompt/mute_debug")
+async def ep_mute_debug_get(request):
+    return web.json_response({"ok": True, "debug": _MUTE_DEBUG})
+
+
 @PromptServer.instance.routes.get("/externalprompt/api_log")
 async def ep_api_log(request):
     from .murphys_prompt_enhancer import _API_LOG
