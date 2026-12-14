@@ -63,6 +63,17 @@ async def ep_import_skill(request):
     return web.json_response({"ok": True, "name": name, "skills": list_skills()})
 
 
+@PromptServer.instance.routes.get("/externalprompt/latch_state")
+async def ep_latch_state(request):
+    from .murphys_latch import _LATCH_STORE
+    uid = request.query.get("id", "")
+    ent = _LATCH_STORE.get(uid)
+    if not ent:
+        return web.json_response({"ok": True, "state": None})
+    value, ts = ent
+    return web.json_response({"ok": True, "state": {"value": value, "ts": ts}})
+
+
 @PromptServer.instance.routes.post("/externalprompt/models")
 async def ep_models(request):
     try:

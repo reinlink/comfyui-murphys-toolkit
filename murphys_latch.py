@@ -12,7 +12,7 @@
 - 存储按 unique_id 隔离，进程内有效，重启 ComfyUI 清空。
 """
 
-_LATCH_STORE: dict = {}
+_LATCH_STORE: dict = {}  # uid -> (value, ts_ms)
 
 
 class Any(str):
@@ -73,13 +73,15 @@ class MurphysLatch:
             if 锁定文本 and 锁定文本.strip():
                 return (锁定文本,)
             if uid in _LATCH_STORE:
-                return (_LATCH_STORE[uid],)
+                return (_LATCH_STORE[uid][0],)
             if uid:
-                _LATCH_STORE[uid] = value
+                import time as _t
+                _LATCH_STORE[uid] = (value, int(_t.time() * 1000))
             return (value,)
-        # 启用+锁关：记录本次值（前端 onExecuted 会把自锁开关翻真）
+        # 启用+锁关：记录本次值（前端轮询会把锁定文本回填并翻真）
         if uid:
-            _LATCH_STORE[uid] = value
+            import time as _t
+            _LATCH_STORE[uid] = (value, int(_t.time() * 1000))
         # 重抽语义：标记同图增强节点强制刷新缓存，下一轮排队真正重新请求 API
         try:
             if isinstance(prompt, dict):

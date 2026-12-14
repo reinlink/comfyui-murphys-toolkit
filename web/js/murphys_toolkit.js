@@ -1,5 +1,17 @@
 import { app } from "../../scripts/app.js";
-document.title = "MX-LOADED";
+// 诊断标记写节点标题（前端只重写 document.title，不碰节点标题）
+function mxMark(nodeId, text) {
+  try {
+    const n = app.graph && app.graph.getNodeById ? app.graph.getNodeById(nodeId) : null;
+    if (n) n.title = text;
+  } catch (e) {}
+}
+let mxMarkTries = 0;
+const mxMarkTimer = setInterval(() => {
+  mxMarkTries++;
+  mxMark("747", "MX-LOADED");
+  if (mxMarkTries > 12) clearInterval(mxMarkTimer);
+}, 500);
 
 const NODE_TYPE = "ExternalPromptEnhancer";
 const IMG_LABELS = ["图一","图二","图三","图四","图五","图六","图七","图八","图九","图十","图十一","图十二"];
@@ -245,6 +257,16 @@ app.registerExtension({
     nodeType.prototype.onNodeCreated = function () {
       const r = onNodeCreated ? onNodeCreated.apply(this, arguments) : undefined;
       try { repairLockedText(this); } catch (e) {}
+      const node = this;
+      const lkW = (node.widgets || []).find((x) => x.name === "自锁开关");
+      if (lkW) {
+        const oc = lkW.callback;
+        lkW.callback = function (v) {
+          if (v === false) node.__mxRedrawMark = node.__mxLastTs || 0;
+          const rr = oc ? oc.apply(this, arguments) : undefined;
+          return rr;
+        };
+      }
       return r;
     };
 
@@ -258,7 +280,7 @@ app.registerExtension({
     // 主通道：onExecuted 拿到完整输出（含普通 STRING），做回填 + 自动翻锁
     const latchHandle = function (output) {
       try {
-        document.title = "MX-HANDLED:" + JSON.stringify(output || {}).slice(0, 60);
+        mxMark(this.id, "MX-HANDLED:" + JSON.stringify(output || {}).slice(0, 40));
         const g = (n) => (this.widgets || []).find((w) => w.name === n);
         const en = g("启用自锁");
         if (!en || !en.value) return;
@@ -282,6 +304,43 @@ app.registerExtension({
       latchHandle.call(this, output);
       return r;
     };
+  },
+});
+
+// 轮询兜底：不依赖执行事件，直接从服务端读捕获状态回填+翻锁
+app.registerExtension({
+  name: "Murphys.Toolkit.LatchPoll",
+  setup() {
+    setInterval(async () => {
+      try {
+        if (!app.graph) return;
+        for (const n of app.graph._nodes || []) {
+          if (n.type !== LATCH_TYPE) continue;
+          const g = (name) => (n.widgets || []).find((w) => w.name === name);
+          const en = g("启用自锁");
+          const lk = g("自锁开关");
+          const tx = g("锁定文本");
+          if (!en || !en.value || !lk || !tx) continue;
+          const id = String(n.id);
+          const resp = await fetch("/externalprompt/latch_state?id=" + encodeURIComponent(id));
+          const j = await resp.json();
+          const st = j && j.state;
+          if (!st || !st.value) continue;
+          const lastTs = n.__mxLastTs || 0;
+          const redrawMark = n.__mxRedrawMark || 0;
+          if (!lk.value) {
+            if (st.ts > redrawMark && st.ts !== lastTs) {
+              if (tx.value !== st.value) setWidgetValue(n, tx, st.value);
+              setWidgetValue(n, lk, true);
+              n.__mxLastTs = st.ts;
+            }
+          } else if (lk.value && !tx.value) {
+            setWidgetValue(n, tx, st.value);
+          }
+          app.graph.setDirtyCanvas(true, true);
+        }
+      } catch (e) {}
+    }, 2000);
   },
 });
 
