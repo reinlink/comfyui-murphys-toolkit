@@ -14,6 +14,31 @@ function setWidgetValue(node, w, v) {
   if (i >= 0 && Array.isArray(node.widgets_values)) node.widgets_values[i] = v;
 }
 
+// 显隐用物理增删 widget（本前端 widget.hidden 会残留连接点插槽）
+// factory = [type, value, callback, options, onAfter]
+function setWidgetVisible(node, name, visible, factory) {
+  const ws = node.widgets || [];
+  const idx = ws.findIndex((w) => w.name === name);
+  if (visible) {
+    if (idx >= 0) return ws[idx];
+    if (!factory) return null;
+    const w = node.addWidget(factory[0], name, factory[1], factory[2] || (() => {}), factory[3] || {});
+    if (w && factory[4]) {
+      w.__mxWrapped = true;
+      const oc = w.callback;
+      w.callback = function () { const r = oc ? oc.apply(this, arguments) : undefined; try { factory[4](); } catch (_) {} return r; };
+    }
+    app.graph && app.graph.setDirtyCanvas && app.graph.setDirtyCanvas(true, true);
+    return w;
+  }
+  if (idx >= 0) {
+    ws.splice(idx, 1);
+    if (Array.isArray(node.widgets_values)) node.widgets_values.splice(idx, 1);
+    app.graph && app.graph.setDirtyCanvas && app.graph.setDirtyCanvas(true, true);
+  }
+  return null;
+}
+
 app.registerExtension({
   name: "ExternalPrompt.Krea2.UI",
   async beforeRegisterNodeDef(nodeType, nodeData) {
@@ -85,11 +110,9 @@ app.registerExtension({
       // ---- 思考档位 联动显隐 ----
       const syncThinking = () => {
         const en = gw(node, "思考启用");
-        const lv = gw(node, "思考档位");
-        if (en && lv) lv.hidden = !en.value;
-        const le = gw(node, "启用自锁");
-        const ls = gw(node, "自锁开关");
-        if (le && ls) ls.hidden = !le.value;
+        if (en) {
+          setWidgetVisible(node, "思考档位", !!en.value, ["combo", "默认(服务器)", null, { values: ["默认(服务器)", "low", "medium", "high"] }, syncThinking]);
+        }
       };
       const enW = gw(node, "思考启用");
       if (enW) {
@@ -188,8 +211,14 @@ app.registerExtension({
 
 // ================= Murphys 自锁闩 · 通用 =================
 const LATCH_TYPE = "MurphysLatch";
+const LOCKED_FACTORY = () => ["text", "", null, { multiline: true }, null];
 
-// 自修复：误拖拽会把「锁定文本」widget 转成输入插槽；未连接时还原回可编辑 widget，并清理重名副本（#1）
+function lockedTextFactory(node) {
+  return ["text", node.__mxLockedText || "", null, { multiline: true }, () => syncLatchSafe(node)];
+}
+function syncLatchSafe(node) { try { syncLatch(node); } catch (e) {} }
+
+// 自修复：误拖拽/历史残留会把「锁定文本」转成输入插槽；未连接时还原回可编辑 widget 并清理重名副本
 function repairLockedText(node) {
   const idx = (node.inputs || []).findIndex((s) => s && s.name === "锁定文本");
   const dupClean = () => {
@@ -207,11 +236,11 @@ function repairLockedText(node) {
     return;
   }
   const s = node.inputs[idx];
-  if (s.link != null) return; // 真有链路时不动它
+  if (s.link != null) return;
   try {
     node.removeInput(idx);
     dupClean();
-    node.addWidget("text", "锁定文本", "", () => {}, {});
+    node.addWidget("text", "锁定文本", node.__mxLockedText || "", () => {}, { multiline: true });
     app.graph && app.graph.setDirtyCanvas && app.graph.setDirtyCanvas(true, true);
   } catch (e) {}
 }
@@ -219,10 +248,12 @@ function repairLockedText(node) {
 function syncLatch(node) {
   const g = (n) => (node.widgets || []).find((w) => w.name === n);
   const en = g("启用自锁");
-  const lk = g("自锁开关");
-  const tx = g("锁定文本");
-  if (en && lk) lk.hidden = !en.value;
-  // 锁定文本仅在：启用自锁开 且 value 已连接 且 链路类型 STRING 时显示
+  // 自锁开关：启用自锁开时才存在
+  const lkOn = !!(en && en.value);
+  const curLk = g("自锁开关");
+  if (curLk && !lkOn) setWidgetVisible(node, "自锁开关", false, null);
+  if (!curLk && lkOn) setWidgetVisible(node, "自锁开关", true, ["boolean", false, null, {}, () => syncLatchSafe(node)]);
+  // 锁定文本：启用自锁开 且 value 已连接 且 链路 STRING 时才存在
   let show = false;
   if (en && en.value) {
     const s = (node.inputs || []).find((x) => x && x.name === "value");
@@ -232,7 +263,10 @@ function syncLatch(node) {
       show = t === "STRING";
     }
   }
-  if (tx) tx.hidden = !show;
+  const curTx = g("锁定文本");
+  if (curTx) node.__mxLockedText = curTx.value;
+  if (curTx && !show) setWidgetVisible(node, "锁定文本", false, null);
+  if (!curTx && show) setWidgetVisible(node, "锁定文本", true, lockedTextFactory(node));
 }
 
 app.registerExtension({
@@ -244,12 +278,10 @@ app.registerExtension({
     nodeType.prototype.onNodeCreated = function () {
       const r = onNodeCreated ? onNodeCreated.apply(this, arguments) : undefined;
       const node = this;
-      for (const wn of ["启用自锁", "自锁开关"]) {
-        const w = (node.widgets || []).find((x) => x.name === wn);
-        if (w) {
-          const oc = w.callback;
-          w.callback = function (v) { const rr = oc ? oc.apply(this, arguments) : undefined; repairLockedText(node); syncLatch(node); return rr; };
-        }
+      const enW = (node.widgets || []).find((x) => x.name === "启用自锁");
+      if (enW) {
+        const oc = enW.callback;
+        enW.callback = function (v) { const rr = oc ? oc.apply(this, arguments) : undefined; repairLockedText(node); syncLatch(node); return rr; };
       }
       repairLockedText(node);
       syncLatch(node);
@@ -267,7 +299,7 @@ app.registerExtension({
   },
 });
 
-// 官方第二机制：扩展级 onNodeOutputsUpdated —— 执行完成后回填编辑框 + 自动翻锁
+// 官方第二机制：扩展级 onNodeOutputsUpdated —— 捕获轮回填编辑框 + 自动翻锁
 app.registerExtension({
   name: "Murphys.Toolkit.LatchOutputs",
   onNodeOutputsUpdated(outputs) {
@@ -277,24 +309,23 @@ app.registerExtension({
         if (!node || node.type !== LATCH_TYPE) continue;
         const g = (n) => (node.widgets || []).find((w) => w.name === n);
         const en = g("启用自锁");
-        const lk = g("自锁开关");
-        const tx = g("锁定文本");
         if (!en || !en.value) continue;
         const arr = out && (out.value || out["成品提示词"]);
         const first = Array.isArray(arr) ? arr[0] : arr;
         if (typeof first !== "string" || !first.trim()) continue;
-        let changed = false;
+        let lk = g("自锁开关");
+        if (!lk) { lk = setWidgetVisible(node, "自锁开关", true, ["boolean", false, null, {}, () => syncLatchSafe(node)]); }
+        let tx = g("锁定文本");
+        if (!tx) { tx = setWidgetVisible(node, "锁定文本", true, lockedTextFactory(node)); }
         if (lk && !lk.value) {
-          // 捕获轮：文本倒进编辑框 + 自动翻锁（单发语义）
-          if (tx && tx.value !== first) { setWidgetValue(node, tx, first); changed = true; }
+          if (tx && tx.value !== first) { setWidgetValue(node, tx, first); node.__mxLockedText = first; }
           setWidgetValue(node, lk, true);
-          changed = true;
+          syncLatchSafe(node);
         } else if (lk && lk.value && tx && !tx.value) {
-          // 锁定轮：把复用的内容显示进编辑框（可手改）
           setWidgetValue(node, tx, first);
-          changed = true;
+          node.__mxLockedText = first;
         }
-        if (changed) app.graph.setDirtyCanvas(true, true);
+        app.graph && app.graph.setDirtyCanvas && app.graph.setDirtyCanvas(true, true);
       }
     } catch (e) {}
   },
