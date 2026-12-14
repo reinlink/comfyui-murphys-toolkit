@@ -255,18 +255,69 @@ function upstreamEnhancerIds(node) {
   return ids;
 }
 
-// 锁定态 mute 上游增强节点（点5：锁定时前缀节点直接跳过不跑）
+// 某节点的下游消费者集合（link 数组格式 [id, originId, originSlot, targetId, targetSlot, type]）
+function downstreamTargets(id) {
+  const t = new Set();
+  const g = app.graph;
+  for (const l of (g && g.links) || []) {
+    if (String(l[1]) === String(id)) t.add(String(l[3]));
+  }
+  return t;
+}
+
+// 互斥上游链：从闩的 value 输入向上走，遇到"第一个有分支的节点"（下游消费者>1，
+// 即它还服务别人）就停——该节点不沉默、也不再向上；它和闩之间的节点才进沉默集。
+// 沉默对象不限类型（点2：种子节点等同样可沉默）。
+function exclusiveMuteSet(node) {
+  const g = app.graph;
+  if (!g) return [];
+  const muteIds = [];
+  const seen = new Set([String(node.id)]);
+  const stack = [];
+  for (const s of node.inputs || []) {
+    if (!s || s.link == null) continue;
+    const l = g.links ? g.links[s.link] : null;
+    if (l) stack.push(String(l[1] != null ? l[1] : l.origin_id));
+  }
+  while (stack.length) {
+    const id = stack.pop();
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const targets = downstreamTargets(id);
+    if (targets.size > 1) continue; // 分支点：服务别人 → 不沉默、不向上
+    muteIds.push(id);
+    const on = g.getNodeById ? g.getNodeById(id) : null;
+    if (on) {
+      for (const i2 of on.inputs || []) {
+        if (!i2 || i2.link == null) continue;
+        const l2 = g.links ? g.links[i2.link] : null;
+        if (l2) stack.push(String(l2[1] != null ? l2[1] : l2.origin_id));
+      }
+    }
+  }
+  return muteIds;
+}
+
+// 锁定态 mute 互斥上游链；解锁恢复之前沉默过的节点
 function applyLatchMode(node) {
   try {
     const g = (n) => (node.widgets || []).find((w) => w.name === n);
     const en = g("启用自锁");
     const lk = g("自锁开关");
     const locked = !!(en && en.value && lk && lk.value);
-    for (const id of upstreamEnhancerIds(node)) {
-      const on = app.graph && app.graph.getNodeById ? app.graph.getNodeById(id) : null;
-      if (on && on.mode !== (locked ? 2 : 0)) {
-        on.mode = locked ? 2 : 0;
-        on.setDirtyCanvas && on.setDirtyCanvas(true, true);
+    const prev = node.__mxMuted || [];
+    if (!locked) {
+      for (const id of prev) {
+        const on = app.graph.getNodeById ? app.graph.getNodeById(id) : null;
+        if (on && on.mode === 2) { on.mode = 0; on.setDirtyCanvas && on.setDirtyCanvas(true, true); }
+      }
+      node.__mxMuted = [];
+    } else {
+      const muteIds = exclusiveMuteSet(node);
+      node.__mxMuted = muteIds;
+      for (const id of muteIds) {
+        const on = app.graph.getNodeById ? app.graph.getNodeById(id) : null;
+        if (on && on.mode !== 2) { on.mode = 2; on.setDirtyCanvas && on.setDirtyCanvas(true, true); }
       }
     }
     app.graph && app.graph.setDirtyCanvas && app.graph.setDirtyCanvas(true, true);
