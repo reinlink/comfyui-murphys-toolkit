@@ -286,34 +286,20 @@ function downstreamTargets(id) {
   return t;
 }
 
-// 互斥上游链：从闩的 value 输入向上走，遇到"第一个有分支的节点"（下游消费者>1，
-// 即它还服务别人）就停——该节点不沉默、也不再向上；它和闩之间的节点才进沉默集。
-// 沉默对象不限类型（点2：种子节点等同样可沉默）。
+// 沉默集 = 上游闭包中"只服务闩路径"的节点：某节点的全部下游消费者都在上游闭包内
+// （都能到达闩）才沉默；只要有一个消费者服务别处，它就不沉默（分支节点自然被跳过）。
+// 源头节点同规则：单线连闩路径→沉默；其他输出连了别处→不沉默。
 function exclusiveMuteSet(node) {
   const g = app.graph;
   if (!g) return [];
+  const closure = new Set(fullUpstreamIds(node));
   const muteIds = [];
-  const seen = new Set([String(node.id)]);
-  const stack = [];
-  for (const s of node.inputs || []) {
-    if (!s || s.link == null) continue;
-    const l = getLink(g, s.link);
-    if (l) stack.push(String(linkOrigin(l)));
-  }
-  while (stack.length) {
-    const id = stack.pop();
-    if (seen.has(id)) continue;
-    seen.add(id);
-    const targets = downstreamTargets(id);
-    if (targets.size > 1) continue; // 分支点：服务别人 → 不沉默、不向上
-    muteIds.push(id);
-    if (on) {
-      for (const i2 of on.inputs || []) {
-        if (!i2 || i2.link == null) continue;
-        const l2 = getLink(g, i2.link);
-        if (l2) stack.push(String(linkOrigin(l2)));
-      }
+  for (const id of closure) {
+    let exclusive = true;
+    for (const t of downstreamTargets(id)) {
+      if (!closure.has(t)) { exclusive = false; break; }
     }
+    if (exclusive) muteIds.push(id);
   }
   return muteIds;
 }
