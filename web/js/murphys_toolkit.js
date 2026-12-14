@@ -1,4 +1,4 @@
-﻿import { app } from "../../scripts/app.js";
+import { app } from "../../scripts/app.js";
 
 const NODE_TYPE = "ExternalPromptEnhancer";
 const IMG_LABELS = ["图一","图二","图三","图四","图五","图六","图七","图八","图九","图十","图十一","图十二"];
@@ -213,6 +213,18 @@ app.registerExtension({
       if (tx) tx.hidden = !show;
     };
 
+    // 自修复：误拖拽会把「锁定文本」widget 转成输入插槽；未连接时还原回可编辑 widget
+    const repairLockedText = (node) => {
+      const idx = (node.inputs || []).findIndex((s) => s && s.name === "锁定文本");
+      if (idx < 0) return;
+      const s = node.inputs[idx];
+      if (s.link != null) return; // 真有链路时不动它
+      try {
+        node.removeInput(idx);
+        node.addWidget("text", "锁定文本", "", () => {}, {});
+      } catch (e) {}
+    };
+
     const onNodeCreated = nodeType.prototype.onNodeCreated;
     nodeType.prototype.onNodeCreated = function () {
       const r = onNodeCreated ? onNodeCreated.apply(this, arguments) : undefined;
@@ -224,6 +236,7 @@ app.registerExtension({
           w.callback = function (v) { const rr = oc ? oc.apply(this, arguments) : undefined; syncLatch(node); return rr; };
         }
       }
+      repairLockedText(node);
       syncLatch(node);
       return r;
     };
@@ -231,7 +244,9 @@ app.registerExtension({
     const origConn = nodeType.prototype.onConnectionsChange;
     nodeType.prototype.onConnectionsChange = function () {
       const r = origConn ? origConn.apply(this, arguments) : undefined;
-      try { if (this.type === LATCH_TYPE) syncLatch(this); } catch (e) {}
+      try {
+        if (this.type === LATCH_TYPE) { repairLockedText(this); syncLatch(this); }
+      } catch (e) {}
       return r;
     };
 

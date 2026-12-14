@@ -64,7 +64,7 @@ class MurphysLatch:
     CATEGORY = "Murphys Toolkit/自锁"
     DESCRIPTION = "任意输入的自锁闸门：连发（直通）/单发（冻结复用+可编辑文本）。"
 
-    def latch(self, 启用自锁, 自锁开关, 锁定文本, value=None, unique_id=None):
+    def latch(self, 启用自锁, 自锁开关, 锁定文本, value=None, unique_id=None, prompt=None):
         uid = str(unique_id or "")
         if not 启用自锁:
             return (value,)  # 连发：原样直通
@@ -80,6 +80,15 @@ class MurphysLatch:
         # 启用+锁关：记录本次值（前端 onExecuted 会把自锁开关翻真）
         if uid:
             _LATCH_STORE[uid] = value
+        # 重抽语义：标记同图增强节点强制刷新缓存，下一轮排队真正重新请求 API
+        try:
+            if isinstance(prompt, dict):
+                ids = [k for k, v in prompt.items() if isinstance(v, dict) and v.get("class_type") == "ExternalPromptEnhancer"]
+                if ids:
+                    from .murphys_prompt_enhancer import mark_force_refresh
+                    mark_force_refresh(ids)
+        except Exception:
+            pass
         return (value,)
 
 

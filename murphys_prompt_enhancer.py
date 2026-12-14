@@ -18,6 +18,14 @@ MODEL_PLACEHOLDER = "请点击此处选择模型"
 # 服务端模型缓存：/externalprompt/models 拉取成功后写入，INPUT_TYPES 动态读取
 _MODELS_CACHE: list = []
 
+# 自锁闩重抽标记：latch 捕获重抽时写入增强节点 unique_id，IS_CHANGED 消费一次强制缓存失效
+_FORCE_REFRESH: set = set()
+
+
+def mark_force_refresh(ids):
+    for i in ids:
+        _FORCE_REFRESH.add(str(i))
+
 
 def set_models_cache(ids):
     global _MODELS_CACHE
@@ -156,7 +164,16 @@ class ExternalPromptEnhancer:
             cn = "一二三四五六七八九十"
             label = "图" + (cn[i - 1] if i <= 10 else ("十一" if i == 11 else "十二"))
             optional[label] = ("IMAGE", {"tooltip": f"参考图{label}。连接后前端会自动出现下一个连接点；有图片输入时自动进入图生图模式。"})
-        return {"required": required, "optional": optional, "hidden": {"prompt": "PROMPT", "extra_pnginfo": "EXTRA_pnginfo"}}
+        return {"required": required, "optional": optional, "hidden": {"prompt": "PROMPT", "extra_pnginfo": "EXTRA_pnginfo", "unique_id": "UNIQUE_ID"}}
+
+    @classmethod
+    def IS_CHANGED(cls, unique_id=None, **kw):
+        # 自锁闩要求重抽时强制一次缓存失效（重抽成品提示词），否则走正常输入缓存
+        uid = str(unique_id or "")
+        if uid in _FORCE_REFRESH:
+            _FORCE_REFRESH.discard(uid)
+            return float("nan")
+        return "stable"
 
     RETURN_TYPES = ("STRING",)
     RETURN_NAMES = ("成品提示词",)
