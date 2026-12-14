@@ -253,6 +253,33 @@ app.registerExtension({
       try { if (this.type === LATCH_TYPE) repairLockedText(this); } catch (e) {}
       return r;
     };
+
+    // 主通道：onExecuted 拿到完整输出（含普通 STRING），做回填 + 自动翻锁
+    const latchHandle = function (output) {
+      try {
+        const g = (n) => (this.widgets || []).find((w) => w.name === n);
+        const en = g("启用自锁");
+        if (!en || !en.value) return;
+        const arr = output && (output.value || output["成品提示词"]);
+        const first = Array.isArray(arr) ? arr[0] : arr;
+        if (typeof first !== "string" || !first.trim()) return;
+        const lk = g("自锁开关");
+        const tx = g("锁定文本");
+        if (lk && !lk.value) {
+          if (tx && tx.value !== first) setWidgetValue(this, tx, first);
+          setWidgetValue(this, lk, true);
+        } else if (lk && lk.value && tx && !tx.value) {
+          setWidgetValue(this, tx, first);
+        }
+        app.graph && app.graph.setDirtyCanvas && app.graph.setDirtyCanvas(true, true);
+      } catch (e) {}
+    };
+    const origExec = nodeType.prototype.onExecuted;
+    nodeType.prototype.onExecuted = function (output) {
+      const r = origExec ? origExec.apply(this, arguments) : undefined;
+      latchHandle.call(this, output);
+      return r;
+    };
   },
 });
 
