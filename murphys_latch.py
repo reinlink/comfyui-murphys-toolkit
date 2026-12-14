@@ -80,6 +80,16 @@ class MurphysLatch:
         if uid:
             import time as _t
             _LATCH_STORE[uid] = (value, int(_t.time() * 1000))
+        # 锁关的每一轮都标记上游增强节点强制重抽：
+        # 连发模式（启用自锁关）逐轮出新货；捕获轮标记对下一轮无害（锁定时上游被 mute 跳过）
+        try:
+            if isinstance(prompt, dict):
+                ids = [k for k, v in prompt.items() if isinstance(v, dict) and v.get("class_type") == "ExternalPromptEnhancer"]
+                if ids:
+                    from .murphys_prompt_enhancer import mark_force_refresh
+                    mark_force_refresh(ids)
+        except Exception:
+            pass
         return (value,)
 
 
