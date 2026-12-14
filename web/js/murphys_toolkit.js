@@ -324,14 +324,14 @@ function applyLatchMode(node) {
     const locked = !!(en && en.value && lk && lk.value);
     const prev = node.__mxMuted || [];
     const next = locked ? exclusiveMuteSet(node) : [];
-    const g = app.graph;
+    const gph = app.graph;
     for (const id of prev) {
       if (next.indexOf(id) >= 0) continue;
-      const on = g.getNodeById ? g.getNodeById(id) : null;
+      const on = gph.getNodeById ? gph.getNodeById(id) : null;
       if (on && on.mode === 2) { on.mode = 0; on.setDirtyCanvas && on.setDirtyCanvas(true, true); }
     }
     for (const id of next) {
-      const on = g.getNodeById ? g.getNodeById(id) : null;
+      const on = gph.getNodeById ? gph.getNodeById(id) : null;
       if (on && on.mode !== 2) { on.mode = 2; on.setDirtyCanvas && on.setDirtyCanvas(true, true); }
     }
     node.__mxMuted = next;
