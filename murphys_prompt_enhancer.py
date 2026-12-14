@@ -154,12 +154,13 @@ class ExternalPromptEnhancer:
             "最大输出token": ("INT", {"default": 4096, "min": 1, "max": 262144, "step": 1, "tooltip": "模型单次输出的最大 token。"}),
             "上下文长度": ("INT", {"default": 32768, "min": 1024, "max": 2097152, "step": 1024, "tooltip": "模型的上下文长度；超预算时自动压缩技能注入量并记录警告。"}),
             "思考启用": ("BOOLEAN", {"default": False, "tooltip": "是否启用模型的深度思考。"}),
+        }
+        optional = {
             "思考档位": (["默认(服务器)", "low", "medium", "high"], {
                 "default": "默认(服务器)",
-                "tooltip": "深度思考档位；「默认(服务器)」= 使用服务器默认档位。仅在「思考启用」开启时显示（前端联动）。",
+                "tooltip": "深度思考档位；「默认(服务器)」= 使用服务器默认档位。仅在「思考启用」开启时存在（前端物理增删）。",
             }),
         }
-        optional = {}
         for i in range(1, 13):
             cn = "一二三四五六七八九十"
             label = "图" + (cn[i - 1] if i <= 10 else ("十一" if i == 11 else "十二"))

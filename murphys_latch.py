@@ -42,17 +42,17 @@ class MurphysLatch:
                     "default": False,
                     "tooltip": "启用自锁结构。关=连发模式：每次排队原样直通输入（大抽卡）。开=进入单发语义（见「自锁开关」）。",
                 }),
+            },
+            "optional": {
                 "自锁开关": ("BOOLEAN", {
                     "default": False,
-                    "tooltip": "开=单发模式：复用已记录的冻结值，不直通新输入（锁定文本可编辑，STRING 时）。关=捕获本次输入后由前端自动翻回真；不满意时可手动切回关重新抽一次。",
+                    "tooltip": "开=单发模式：复用已记录的冻结值，不直通新输入（锁定文本可编辑，STRING 时）。关=捕获本次输入后由前端自动翻回真；不满意时可手动切回关重新抽一次。仅在「启用自锁」开启时存在（前端物理增删）。",
                 }),
                 "锁定文本": ("STRING", {
                     "default": "",
                     "multiline": True,
-                    "tooltip": "锁定期间复用的成品提示词，可直接手改（优先于自动记录值）。仅当 value 输入连接且类型为 STRING 时显示；MODEL/LATENT 等不可编辑输入时隐藏。",
+                    "tooltip": "锁定期间复用的成品提示词，可直接手改（优先于自动记录值）。仅当 value 输入连接且类型为 STRING 时存在；MODEL/LATENT 等不可编辑输入时移除。",
                 }),
-            },
-            "optional": {
                 "value": (ANY, {"tooltip": "任意类型输入（STRING/MODEL/LATENT/IMAGE…），自锁期间冻结复用。"}),
             },
             "hidden": {"unique_id": "UNIQUE_ID", "prompt": "PROMPT"},
@@ -64,7 +64,7 @@ class MurphysLatch:
     CATEGORY = "Murphys Toolkit/自锁"
     DESCRIPTION = "任意输入的自锁闸门：连发（直通）/单发（冻结复用+可编辑文本）。"
 
-    def latch(self, 启用自锁, 自锁开关, 锁定文本, value=None, unique_id=None, prompt=None):
+    def latch(self, 启用自锁, 自锁开关=False, 锁定文本="", value=None, unique_id=None, prompt=None):
         uid = str(unique_id or "")
         if not 启用自锁:
             return (value,)  # 连发：原样直通
