@@ -293,6 +293,7 @@ function exclusiveMuteSet(node) {
   const g = app.graph;
   if (!g) return [];
   const closure = new Set(fullUpstreamIds(node));
+  closure.add(String(node.id)); // 闩自身计入闭包：消费者=闩 属于"服务闩路径"
   const muteIds = [];
   for (const id of closure) {
     let exclusive = true;
