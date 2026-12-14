@@ -323,21 +323,19 @@ function applyLatchMode(node) {
     const lk = g("自锁开关");
     const locked = !!(en && en.value && lk && lk.value);
     const prev = node.__mxMuted || [];
-    if (!locked) {
-      for (const id of prev) {
-        const on = app.graph.getNodeById ? app.graph.getNodeById(id) : null;
-        if (on && on.mode === 2) { on.mode = 0; on.setDirtyCanvas && on.setDirtyCanvas(true, true); }
-      }
-      node.__mxMuted = [];
-    } else {
-      const muteIds = exclusiveMuteSet(node);
-      node.__mxMuted = muteIds;
-      for (const id of muteIds) {
-        const on = app.graph.getNodeById ? app.graph.getNodeById(id) : null;
-        if (on && on.mode !== 2) { on.mode = 2; on.setDirtyCanvas && on.setDirtyCanvas(true, true); }
-      }
+    const next = locked ? exclusiveMuteSet(node) : [];
+    const g = app.graph;
+    for (const id of prev) {
+      if (next.indexOf(id) >= 0) continue;
+      const on = g.getNodeById ? g.getNodeById(id) : null;
+      if (on && on.mode === 2) { on.mode = 0; on.setDirtyCanvas && on.setDirtyCanvas(true, true); }
     }
-    app.graph && app.graph.setDirtyCanvas && app.graph.setDirtyCanvas(true, true);
+    for (const id of next) {
+      const on = g.getNodeById ? g.getNodeById(id) : null;
+      if (on && on.mode !== 2) { on.mode = 2; on.setDirtyCanvas && on.setDirtyCanvas(true, true); }
+    }
+    node.__mxMuted = next;
+    app.graph.setDirtyCanvas(true, true);
   } catch (e) {}
 }
 
@@ -450,9 +448,44 @@ app.registerExtension({
 });
 
 // 轮询兜底：不依赖执行事件，直接从服务端读捕获状态回填+翻锁
+function fullUpstreamIds(node) {
+  const g = app.graph;
+  const ids = [];
+  const seen = new Set([String(node.id)]);
+  const stack = [];
+  const pushSrc = (s) => {
+    if (!s || s.link == null) return;
+    const l = getLink(g, s.link);
+    if (l) stack.push(String(linkOrigin(l)));
+  };
+  for (const s of node.inputs || []) pushSrc(s);
+  while (stack.length) {
+    const id = stack.pop();
+    if (seen.has(id)) continue;
+    seen.add(id);
+    ids.push(id);
+    const on = g.getNodeById ? g.getNodeById(id) : null;
+    if (on) for (const i2 of on.inputs || []) pushSrc(i2);
+  }
+  return ids;
+}
+
 app.registerExtension({
   name: "Murphys.Toolkit.LatchPoll",
   setup() {
+    // 刷新后清理陈旧 mute（__mxMuted 内存态丢失、序列化里残留的 mode=2）
+    setTimeout(() => {
+      try {
+        for (const n of (app.graph && app.graph._nodes) || []) {
+          if (n.type !== LATCH_TYPE) continue;
+          for (const id of fullUpstreamIds(n)) {
+            const on = app.graph.getNodeById ? app.graph.getNodeById(id) : null;
+            if (on && on.mode === 2) { on.mode = 0; on.setDirtyCanvas && on.setDirtyCanvas(true, true); }
+          }
+        }
+        app.graph && app.graph.setDirtyCanvas(true, true);
+      } catch (e) {}
+    }, 1500);
     setInterval(async () => {
       try {
         if (!app.graph) return;
