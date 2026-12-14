@@ -236,6 +236,43 @@ function repairLockedText(node) {
   } catch (e) {}
 }
 
+function upstreamEnhancerIds(node) {
+  const ids = [];
+  const seen = new Set();
+  const stack = [(node.inputs || []).find((x) => x && x.name === "value")];
+  let budget = 60;
+  while (stack.length && budget-- > 0) {
+    const s = stack.pop();
+    if (!s || s.link == null) continue;
+    const link = app.graph && app.graph.links ? app.graph.links[s.link] : null;
+    if (!link) continue;
+    const on = app.graph.getNodeById(String(link.origin_id));
+    if (!on || seen.has(on.id)) continue;
+    seen.add(on.id);
+    if (on.type === "ExternalPromptEnhancer") { ids.push(String(on.id)); continue; }
+    for (const i2 of on.inputs || []) stack.push(i2);
+  }
+  return ids;
+}
+
+// 锁定态 mute 上游增强节点（点5：锁定时前缀节点直接跳过不跑）
+function applyLatchMode(node) {
+  try {
+    const g = (n) => (node.widgets || []).find((w) => w.name === n);
+    const en = g("启用自锁");
+    const lk = g("自锁开关");
+    const locked = !!(en && en.value && lk && lk.value);
+    for (const id of upstreamEnhancerIds(node)) {
+      const on = app.graph && app.graph.getNodeById ? app.graph.getNodeById(id) : null;
+      if (on && on.mode !== (locked ? 2 : 0)) {
+        on.mode = locked ? 2 : 0;
+        on.setDirtyCanvas && on.setDirtyCanvas(true, true);
+      }
+    }
+    app.graph && app.graph.setDirtyCanvas && app.graph.setDirtyCanvas(true, true);
+  } catch (e) {}
+}
+
 app.registerExtension({
   name: "Murphys.Toolkit.Latch",
   async beforeRegisterNodeDef(nodeType, nodeData) {
@@ -246,10 +283,30 @@ app.registerExtension({
       const r = onNodeCreated ? onNodeCreated.apply(this, arguments) : undefined;
       try { repairLockedText(this); } catch (e) {}
       const node = this;
+      const enW = (node.widgets || []).find((x) => x.name === "启用自锁");
+      if (enW) {
+        const oc = enW.callback;
+        enW.callback = function (v) {
+          if (v === false) {
+            // 点1：启用自锁关 → 自锁开关必须为 false
+            const lk = (node.widgets || []).find((w) => w.name === "自锁开关");
+            if (lk && lk.value !== false) setWidgetValue(node, lk, false);
+          }
+          const rr = oc ? oc.apply(this, arguments) : undefined;
+          applyLatchMode(node);
+          return rr;
+        };
+      }
       const lkW = (node.widgets || []).find((x) => x.name === "自锁开关");
       if (lkW) {
         const oc = lkW.callback;
         lkW.callback = function (v) {
+          const en = (node.widgets || []).find((w) => w.name === "启用自锁");
+          if (v === true && !(en && en.value)) {
+            // 点2：启用自锁为假时自锁开关不得为真
+            setWidgetValue(node, lkW, false);
+            return undefined;
+          }
           if (v === false) {
             node.__mxRedrawMark = node.__mxLastTs || 0;
             // 重抽意图：沿 value 输入回溯上游增强节点，打强制刷新标记（同轮重抽）
@@ -279,9 +336,11 @@ app.registerExtension({
             } catch (e) {}
           }
           const rr = oc ? oc.apply(this, arguments) : undefined;
+          applyLatchMode(node);
           return rr;
         };
       }
+      applyLatchMode(node);
       return r;
     };
 
@@ -335,23 +394,25 @@ app.registerExtension({
           const en = g("启用自锁");
           const lk = g("自锁开关");
           const tx = g("锁定文本");
-          if (!en || !en.value || !lk || !tx) continue;
+          if (!lk || !tx) continue;
           const id = String(n.id);
           const resp = await fetch("/externalprompt/latch_state?id=" + encodeURIComponent(id));
           const j = await resp.json();
           const st = j && j.state;
-          if (!st || !st.value) continue;
           const lastTs = n.__mxLastTs || 0;
           const redrawMark = n.__mxRedrawMark || 0;
           if (!lk.value) {
-            if (st.ts > redrawMark && st.ts !== lastTs) {
+            // 点4：锁关时无论启用自锁为何状态，新捕获都回填锁定文本；仅启用自锁开时才翻锁
+            if (st && st.value && st.ts > redrawMark && st.ts !== lastTs) {
               if (tx.value !== st.value) setWidgetValue(n, tx, st.value);
-              setWidgetValue(n, lk, true);
+              if (en && en.value) setWidgetValue(n, lk, true);
               n.__mxLastTs = st.ts;
             }
-          } else if (lk.value && !tx.value) {
-            setWidgetValue(n, tx, st.value);
+          } else if (st && st.value && !tx.value) {
+            // 锁定时编辑框被清空 → 回填复用内容
+            if (en && en.value) setWidgetValue(n, tx, st.value);
           }
+          applyLatchMode(n);
           app.graph.setDirtyCanvas(true, true);
         }
       } catch (e) {}

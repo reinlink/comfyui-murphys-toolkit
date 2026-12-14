@@ -21,6 +21,16 @@ _MODELS_CACHE: list = []
 # 自锁闩重抽标记：latch 捕获重抽时写入增强节点 unique_id，IS_CHANGED 消费一次强制缓存失效
 _FORCE_REFRESH: set = set()
 
+# API 调用环形日志（诊断多余请求用）
+_API_LOG: list = []
+
+
+def _log_api(model, ok, length):
+    import time as _t
+    _API_LOG.append({"ts": int(_t.time() * 1000), "model": model, "ok": ok, "len": length})
+    if len(_API_LOG) > 20:
+        del _API_LOG[:-20]
+
 
 def mark_force_refresh(ids):
     for i in ids:
@@ -276,7 +286,9 @@ class ExternalPromptEnhancer:
         except (KeyError, IndexError):
             raise ValueError(f"API 返回异常：{json.dumps(data, ensure_ascii=False)[:500]}") from None
 
-        return (_clean_output(out),)
+        result = _clean_output(out)
+        _log_api(模型名称, True, len(result))
+        return (result,)
 
 NODE_CLASS_MAPPINGS = {
     "ExternalPromptEnhancer": ExternalPromptEnhancer,

@@ -76,6 +76,12 @@ async def ep_force_refresh(request):
     return web.json_response({"ok": True, "marked": ids})
 
 
+@PromptServer.instance.routes.get("/externalprompt/api_log")
+async def ep_api_log(request):
+    from .murphys_prompt_enhancer import _API_LOG
+    return web.json_response({"ok": True, "log": list(_API_LOG)})
+
+
 @PromptServer.instance.routes.get("/externalprompt/latch_state")
 async def ep_latch_state(request):
     from .murphys_latch import _LATCH_STORE

@@ -66,8 +66,6 @@ class MurphysLatch:
 
     def latch(self, 启用自锁, 自锁开关=False, 锁定文本="", value=None, unique_id=None, prompt=None):
         uid = str(unique_id or "")
-        if not 启用自锁:
-            return (value,)  # 连发：原样直通
         if 自锁开关:
             # 单发锁定：手改文本优先 → 存储值 → 首次则捕获当前值
             if 锁定文本 and 锁定文本.strip():
@@ -78,7 +76,7 @@ class MurphysLatch:
                 import time as _t
                 _LATCH_STORE[uid] = (value, int(_t.time() * 1000))
             return (value,)
-        # 启用+锁关：记录本次值（前端轮询会把锁定文本回填并翻真）
+        # 锁关：无论「启用自锁」为何状态都记录本次值（轮询据此回填锁定文本）
         if uid:
             import time as _t
             _LATCH_STORE[uid] = (value, int(_t.time() * 1000))
