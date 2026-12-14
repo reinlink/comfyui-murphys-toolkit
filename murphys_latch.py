@@ -1,0 +1,91 @@
+# -*- coding: utf-8 -*-
+"""Murphys 自锁闩 · 通用：支持任意输入的自锁结构（连发/单发模式）。
+
+语义：
+- 启用自锁=关：不启用结构，每次排队原样直通输入（连发 / 大抽卡）。
+- 启用自锁=开 + 自锁开关=关：直通本次输入并记录进进程内存储；
+  前端在执行完成后自动把「自锁开关」翻为真（单发：每扣一次扳机确认一次）。
+- 启用自锁=开 + 自锁开关=开：复用记录/冻结值，不直通新输入：
+    STRING：手改的「锁定文本」优先，其次存储值；
+    其他类型（MODEL/LATENT 等不可编辑源）：存储的原对象；
+    「锁定文本」控件仅在 value 连接且链路类型为 STRING 时显示（前端联动）。
+- 存储按 unique_id 隔离，进程内有效，重启 ComfyUI 清空。
+"""
+
+_LATCH_STORE: dict = {}
+
+
+class Any(str):
+    """通配类型：与任何输入类型比较都视为匹配（同 VHS Unbatch / GoohaiAnyExists 做法）。"""
+
+    def __ne__(self, other):
+        return False
+
+    def __eq__(self, other):
+        return True
+
+    def __str__(self):
+        return "*"
+
+
+ANY = Any("*")
+
+
+class MurphysLatch:
+    """自锁闩：任意类型输入的连发/单发闸门。"""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "启用自锁": ("BOOLEAN", {
+                    "default": False,
+                    "tooltip": "启用自锁结构。关=连发模式：每次排队原样直通输入（大抽卡）。开=进入单发语义（见「自锁开关」）。",
+                }),
+                "自锁开关": ("BOOLEAN", {
+                    "default": False,
+                    "tooltip": "开=单发模式：复用已记录的冻结值，不直通新输入（锁定文本可编辑，STRING 时）。关=捕获本次输入后由前端自动翻回真；不满意时可手动切回关重新抽一次。",
+                }),
+                "锁定文本": ("STRING", {
+                    "default": "",
+                    "multiline": True,
+                    "tooltip": "锁定期间复用的成品提示词，可直接手改（优先于自动记录值）。仅当 value 输入连接且类型为 STRING 时显示；MODEL/LATENT 等不可编辑输入时隐藏。",
+                }),
+            },
+            "optional": {
+                "value": (ANY, {"tooltip": "任意类型输入（STRING/MODEL/LATENT/IMAGE…），自锁期间冻结复用。"}),
+            },
+            "hidden": {"unique_id": "UNIQUE_ID"},
+        }
+
+    RETURN_TYPES = (ANY,)
+    RETURN_NAMES = ("value",)
+    FUNCTION = "latch"
+    CATEGORY = "Murphys Toolkit/自锁"
+    DESCRIPTION = "任意输入的自锁闸门：连发（直通）/单发（冻结复用+可编辑文本）。"
+
+    def latch(self, 启用自锁, 自锁开关, 锁定文本, value=None, unique_id=None):
+        uid = str(unique_id or "")
+        if not 启用自锁:
+            return (value,)  # 连发：原样直通
+        if 自锁开关:
+            # 单发锁定：手改文本优先 → 存储值 → 首次则捕获当前值
+            if 锁定文本 and 锁定文本.strip():
+                return (锁定文本,)
+            if uid in _LATCH_STORE:
+                return (_LATCH_STORE[uid],)
+            if uid:
+                _LATCH_STORE[uid] = value
+            return (value,)
+        # 启用+锁关：记录本次值（前端 onExecuted 会把自锁开关翻真）
+        if uid:
+            _LATCH_STORE[uid] = value
+        return (value,)
+
+
+NODE_CLASS_MAPPINGS = {
+    "MurphysLatch": MurphysLatch,
+}
+NODE_DISPLAY_NAME_MAPPINGS = {
+    "MurphysLatch": "Murphys 自锁闩 · 通用（任意输入）",
+}
