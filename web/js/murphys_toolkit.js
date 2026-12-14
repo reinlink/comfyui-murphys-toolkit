@@ -108,12 +108,8 @@ app.registerExtension({
       setInterval(maskKey, 1500);
 
       // ---- 思考档位 联动显隐 ----
-      const syncThinking = () => {
-        const en = gw(node, "思考启用");
-        if (en) {
-          setWidgetVisible(node, "思考档位", !!en.value, ["combo", "默认(服务器)", null, { values: ["默认(服务器)", "low", "medium", "high"] }, syncThinking]);
-        }
-      };
+      // 控件常驻（本前端运行时增删/隐藏 widget 会 desync 或残留连接点）；条件性由 tooltip 说明
+      const syncThinking = () => {};
       const enW = gw(node, "思考启用");
       if (enW) {
         const oc = enW.callback;
@@ -211,14 +207,9 @@ app.registerExtension({
 
 // ================= Murphys 自锁闩 · 通用 =================
 const LATCH_TYPE = "MurphysLatch";
-const LOCKED_FACTORY = () => ["text", "", null, { multiline: true }, null];
 
-function lockedTextFactory(node) {
-  return ["text", node.__mxLockedText || "", null, { multiline: true }, () => syncLatchSafe(node)];
-}
-function syncLatchSafe(node) { try { syncLatch(node); } catch (e) {} }
-
-// 自修复：误拖拽/历史残留会把「锁定文本」转成输入插槽；未连接时还原回可编辑 widget 并清理重名副本
+// 控件常驻（本前端运行时增删/隐藏 widget 会 desync 或残留连接点）；条件性由 tooltip 说明。
+// 自修复：历史误拖拽/旧版 JS 残留会把「锁定文本」转成输入插槽或留下重名副本；清理之。
 function repairLockedText(node) {
   const idx = (node.inputs || []).findIndex((s) => s && s.name === "锁定文本");
   const dupClean = () => {
@@ -240,33 +231,8 @@ function repairLockedText(node) {
   try {
     node.removeInput(idx);
     dupClean();
-    node.addWidget("text", "锁定文本", node.__mxLockedText || "", () => {}, { multiline: true });
     app.graph && app.graph.setDirtyCanvas && app.graph.setDirtyCanvas(true, true);
   } catch (e) {}
-}
-
-function syncLatch(node) {
-  const g = (n) => (node.widgets || []).find((w) => w.name === n);
-  const en = g("启用自锁");
-  // 自锁开关：启用自锁开时才存在
-  const lkOn = !!(en && en.value);
-  const curLk = g("自锁开关");
-  if (curLk && !lkOn) setWidgetVisible(node, "自锁开关", false, null);
-  if (!curLk && lkOn) setWidgetVisible(node, "自锁开关", true, ["boolean", false, null, {}, () => syncLatchSafe(node)]);
-  // 锁定文本：启用自锁开 且 value 已连接 且 链路 STRING 时才存在
-  let show = false;
-  if (en && en.value) {
-    const s = (node.inputs || []).find((x) => x && x.name === "value");
-    if (s && s.link != null) {
-      const link = app.graph && app.graph.links ? app.graph.links[s.link] : null;
-      const t = link ? (link.type || link.orig_type || "") : "";
-      show = t === "STRING";
-    }
-  }
-  const curTx = g("锁定文本");
-  if (curTx) node.__mxLockedText = curTx.value;
-  if (curTx && !show) setWidgetVisible(node, "锁定文本", false, null);
-  if (!curTx && show) setWidgetVisible(node, "锁定文本", true, lockedTextFactory(node));
 }
 
 app.registerExtension({
@@ -277,23 +243,14 @@ app.registerExtension({
     const onNodeCreated = nodeType.prototype.onNodeCreated;
     nodeType.prototype.onNodeCreated = function () {
       const r = onNodeCreated ? onNodeCreated.apply(this, arguments) : undefined;
-      const node = this;
-      const enW = (node.widgets || []).find((x) => x.name === "启用自锁");
-      if (enW) {
-        const oc = enW.callback;
-        enW.callback = function (v) { const rr = oc ? oc.apply(this, arguments) : undefined; repairLockedText(node); syncLatch(node); return rr; };
-      }
-      repairLockedText(node);
-      syncLatch(node);
+      try { repairLockedText(this); } catch (e) {}
       return r;
     };
 
     const origConn = nodeType.prototype.onConnectionsChange;
     nodeType.prototype.onConnectionsChange = function () {
       const r = origConn ? origConn.apply(this, arguments) : undefined;
-      try {
-        if (this.type === LATCH_TYPE) { repairLockedText(this); syncLatch(this); }
-      } catch (e) {}
+      try { if (this.type === LATCH_TYPE) repairLockedText(this); } catch (e) {}
       return r;
     };
   },
@@ -313,17 +270,13 @@ app.registerExtension({
         const arr = out && (out.value || out["成品提示词"]);
         const first = Array.isArray(arr) ? arr[0] : arr;
         if (typeof first !== "string" || !first.trim()) continue;
-        let lk = g("自锁开关");
-        if (!lk) { lk = setWidgetVisible(node, "自锁开关", true, ["boolean", false, null, {}, () => syncLatchSafe(node)]); }
-        let tx = g("锁定文本");
-        if (!tx) { tx = setWidgetVisible(node, "锁定文本", true, lockedTextFactory(node)); }
+        const lk = g("自锁开关");
+        const tx = g("锁定文本");
         if (lk && !lk.value) {
-          if (tx && tx.value !== first) { setWidgetValue(node, tx, first); node.__mxLockedText = first; }
+          if (tx && tx.value !== first) setWidgetValue(node, tx, first);
           setWidgetValue(node, lk, true);
-          syncLatchSafe(node);
         } else if (lk && lk.value && tx && !tx.value) {
           setWidgetValue(node, tx, first);
-          node.__mxLockedText = first;
         }
         app.graph && app.graph.setDirtyCanvas && app.graph.setDirtyCanvas(true, true);
       }
