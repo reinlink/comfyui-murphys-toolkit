@@ -256,9 +256,10 @@ function upstreamEnhancerIds(node) {
 }
 
 // link 取值兼容两种格式：活图对象 {id, origin_id, target_id,…} 与序列化数组 [id, originId, originSlot, targetId, targetSlot, type]
-function linkId(l) { return Array.isArray(l) ? l[0] : (l ? l.id : null); }
-function linkOrigin(l) { return Array.isArray(l) ? l[1] : (l ? (l.origin_id != null ? l.origin_id : l.originId) : null); }
-function linkTarget(l) { return Array.isArray(l) ? l[3] : (l ? (l.target_id != null ? l.target_id : l.targetId) : null); }
+function linkState(l) { return l && l._state ? l._state : l; }
+function linkId(l) { const s = linkState(l); return Array.isArray(l) ? l[0] : (s ? s.id : null); }
+function linkOrigin(l) { const s = linkState(l); return Array.isArray(l) ? l[1] : (s ? (s.originNodeId != null ? s.originNodeId : (s.origin_id != null ? s.origin_id : s.originId)) : null); }
+function linkTarget(l) { const s = linkState(l); return Array.isArray(l) ? l[3] : (s ? (s.targetNodeId != null ? s.targetNodeId : (s.target_id != null ? s.target_id : s.targetId)) : null); }
 function getLink(g, linkIdV) {
   if (!g) return null;
   const direct = g.links ? g.links[linkIdV] : null;
@@ -269,12 +270,18 @@ function getLink(g, linkIdV) {
   return null;
 }
 
-// 某节点的下游消费者集合
+// 某节点的下游消费者集合：不迭代 g.links（活图是对象 map），改遍历节点 sockets 反查
 function downstreamTargets(id) {
   const t = new Set();
   const g = app.graph;
-  for (const l of (g && g.links) || []) {
-    if (String(linkOrigin(l)) === String(id)) t.add(String(linkTarget(l)));
+  if (!g) return t;
+  for (const n of g._nodes || []) {
+    for (const s of n.inputs || []) {
+      if (!s || s.link == null) continue;
+      const l = getLink(g, s.link);
+      if (!l) continue;
+      if (String(linkOrigin(l)) === String(id)) t.add(String(n.id));
+    }
   }
   return t;
 }
