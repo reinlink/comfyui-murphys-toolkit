@@ -292,10 +292,12 @@ function downstreamTargets(id) {
 function exclusiveMuteSet(node) {
   const g = app.graph;
   if (!g) return [];
+  const latchId = String(node.id);
   const closure = new Set(fullUpstreamIds(node));
-  closure.add(String(node.id)); // 闩自身计入闭包：消费者=闩 属于"服务闩路径"
+  closure.add(latchId); // 闩自身计入闭包：消费者=闩 属于"服务闩路径"
   const muteIds = [];
   for (const id of closure) {
+    if (id === latchId) continue; // 闩自身永不沉默
     let exclusive = true;
     for (const t of downstreamTargets(id)) {
       if (!closure.has(t)) { exclusive = false; break; }
