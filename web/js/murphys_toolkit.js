@@ -255,12 +255,26 @@ function upstreamEnhancerIds(node) {
   return ids;
 }
 
-// 某节点的下游消费者集合（link 数组格式 [id, originId, originSlot, targetId, targetSlot, type]）
+// link 取值兼容两种格式：活图对象 {id, origin_id, target_id,…} 与序列化数组 [id, originId, originSlot, targetId, targetSlot, type]
+function linkId(l) { return Array.isArray(l) ? l[0] : (l ? l.id : null); }
+function linkOrigin(l) { return Array.isArray(l) ? l[1] : (l ? (l.origin_id != null ? l.origin_id : l.originId) : null); }
+function linkTarget(l) { return Array.isArray(l) ? l[3] : (l ? (l.target_id != null ? l.target_id : l.targetId) : null); }
+function getLink(g, linkIdV) {
+  if (!g) return null;
+  const direct = g.links ? g.links[linkIdV] : null;
+  if (direct != null) return direct;
+  for (const l of (g.links || [])) {
+    if (String(linkId(l)) === String(linkIdV)) return l;
+  }
+  return null;
+}
+
+// 某节点的下游消费者集合
 function downstreamTargets(id) {
   const t = new Set();
   const g = app.graph;
   for (const l of (g && g.links) || []) {
-    if (String(l[1]) === String(id)) t.add(String(l[3]));
+    if (String(linkOrigin(l)) === String(id)) t.add(String(linkTarget(l)));
   }
   return t;
 }
@@ -276,8 +290,8 @@ function exclusiveMuteSet(node) {
   const stack = [];
   for (const s of node.inputs || []) {
     if (!s || s.link == null) continue;
-    const l = g.links ? g.links[s.link] : null;
-    if (l) stack.push(String(l[1] != null ? l[1] : l.origin_id));
+    const l = getLink(g, s.link);
+    if (l) stack.push(String(linkOrigin(l)));
   }
   while (stack.length) {
     const id = stack.pop();
@@ -293,8 +307,8 @@ function exclusiveMuteSet(node) {
     if (on) {
       for (const i2 of on.inputs || []) {
         if (!i2 || i2.link == null) continue;
-        const l2 = g.links ? g.links[i2.link] : null;
-        if (l2) stack.push(String(l2[1] != null ? l2[1] : l2.origin_id));
+        const l2 = getLink(g, i2.link);
+        if (l2) stack.push(String(linkOrigin(l2)));
       }
     }
   }
