@@ -63,6 +63,19 @@ async def ep_import_skill(request):
     return web.json_response({"ok": True, "name": name, "skills": list_skills()})
 
 
+@PromptServer.instance.routes.post("/externalprompt/force_refresh")
+async def ep_force_refresh(request):
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "invalid json"}, status=400)
+    ids = [str(i) for i in (body.get("ids") or [])]
+    if ids:
+        from .murphys_prompt_enhancer import mark_force_refresh
+        mark_force_refresh(ids)
+    return web.json_response({"ok": True, "marked": ids})
+
+
 @PromptServer.instance.routes.get("/externalprompt/latch_state")
 async def ep_latch_state(request):
     from .murphys_latch import _LATCH_STORE

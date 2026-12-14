@@ -250,7 +250,34 @@ app.registerExtension({
       if (lkW) {
         const oc = lkW.callback;
         lkW.callback = function (v) {
-          if (v === false) node.__mxRedrawMark = node.__mxLastTs || 0;
+          if (v === false) {
+            node.__mxRedrawMark = node.__mxLastTs || 0;
+            // 重抽意图：沿 value 输入回溯上游增强节点，打强制刷新标记（同轮重抽）
+            try {
+              const ids = [];
+              const seen = new Set();
+              const stack = [(node.inputs || []).find((x) => x && x.name === "value")];
+              let budget = 60;
+              while (stack.length && budget-- > 0) {
+                const s = stack.pop();
+                if (!s || s.link == null) continue;
+                const link = app.graph && app.graph.links ? app.graph.links[s.link] : null;
+                if (!link) continue;
+                const on = app.graph.getNodeById(String(link.origin_id));
+                if (!on || seen.has(on.id)) continue;
+                seen.add(on.id);
+                if (on.type === "ExternalPromptEnhancer") { ids.push(String(on.id)); continue; }
+                for (const i2 of on.inputs || []) stack.push(i2);
+              }
+              if (ids.length) {
+                fetch("/externalprompt/force_refresh", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ ids }),
+                }).catch(() => {});
+              }
+            } catch (e) {}
+          }
           const rr = oc ? oc.apply(this, arguments) : undefined;
           return rr;
         };

@@ -82,15 +82,6 @@ class MurphysLatch:
         if uid:
             import time as _t
             _LATCH_STORE[uid] = (value, int(_t.time() * 1000))
-        # 重抽语义：标记同图增强节点强制刷新缓存，下一轮排队真正重新请求 API
-        try:
-            if isinstance(prompt, dict):
-                ids = [k for k, v in prompt.items() if isinstance(v, dict) and v.get("class_type") == "ExternalPromptEnhancer"]
-                if ids:
-                    from .murphys_prompt_enhancer import mark_force_refresh
-                    mark_force_refresh(ids)
-        except Exception:
-            pass
         return (value,)
 
 
