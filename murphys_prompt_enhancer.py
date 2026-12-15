@@ -72,15 +72,21 @@ def list_skills():
 
 
 def _load_skill(name: str) -> str:
-    p = SKILLS_DIR / name / "SKILL.md"
-    if p.exists():
-        return p.read_text(encoding="utf-8")
-    # 回退：任意同名 md
     d = SKILLS_DIR / name
-    if d.exists():
+    parts = []
+    p = d / "SKILL.md"
+    if p.exists():
+        parts.append(p.read_text(encoding="utf-8"))
+    else:
         for f in d.glob("*.md"):
-            return f.read_text(encoding="utf-8")
-    return ""
+            parts.append(f.read_text(encoding="utf-8"))
+            break
+    # 常用 tag 合集随技能一起注入：模型读不到本地文件，合集必须在请求里才会被有意复用
+    for extra in (d / "tag-collection.md", d / "references" / "tag-collection.md", d / "常用 tag 合集.md"):
+        if extra.exists():
+            parts.append("\n## 常用 tag 合集（原样照抄用词表）\n" + extra.read_text(encoding="utf-8"))
+            break
+    return "\n\n".join(parts)
 
 
 async def fetch_models_proxy(base_url: str, api_key: str):

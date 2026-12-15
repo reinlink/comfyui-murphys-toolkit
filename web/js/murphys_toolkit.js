@@ -295,7 +295,7 @@ function exclusiveMuteSet(node) {
   const latchId = String(node.id);
   const closure = new Set(fullUpstreamIds(node));
   closure.add(latchId); // 闩自身计入闭包：消费者=闩 属于"服务闩路径"
-  const muteIds = [];
+  let muteIds = [];
   for (const id of closure) {
     if (id === latchId) continue; // 闩自身永不沉默
     let exclusive = true;
@@ -303,6 +303,29 @@ function exclusiveMuteSet(node) {
       if (!closure.has(t)) { exclusive = false; break; }
     }
     if (exclusive) muteIds.push(id);
+  }
+  // 不动点剪枝：X 沉默会阻塞它的全部消费者；若某消费者既不是闩也不在沉默集
+  // （即它还服务别处/是分支节点），沉默 X 会把 blocker 灌进别人家 → 剔除 X，迭代到稳定
+  let changed = true;
+  while (changed) {
+    changed = false;
+    const keep = new Set(muteIds);
+    keep.add(latchId);
+    for (const id of muteIds) {
+      let ok = true;
+      for (const t of downstreamTargets(id)) {
+        if (t === latchId) continue;
+        if (!keep.has(t)) { ok = false; break; }
+      }
+      if (!ok) { changed = true; break; }
+    }
+    if (changed) muteIds = muteIds.filter((id) => {
+      for (const t of downstreamTargets(id)) {
+        if (t === latchId) continue;
+        if (!keep.has(t)) return false;
+      }
+      return true;
+    });
   }
   return muteIds;
 }
