@@ -3,6 +3,7 @@
 import base64
 import io
 import json
+import os
 import re
 import urllib.request
 import urllib.error
@@ -81,11 +82,29 @@ def _load_skill(name: str) -> str:
         for f in d.glob("*.md"):
             parts.append(f.read_text(encoding="utf-8"))
             break
-    # 常用 tag 合集随技能一起注入：模型读不到本地文件，合集必须在请求里才会被有意复用
-    for extra in (d / "tag-collection.md", d / "references" / "tag-collection.md", d / "常用 tag 合集.md"):
-        if extra.exists():
-            parts.append("\n## 常用 tag 合集（原样照抄用词表）\n" + extra.read_text(encoding="utf-8"))
-            break
+    # 常用 tag 合集随技能一起注入：模型读不到本地文件，合集必须在请求里才会被有意复用。
+    # 多候选取 mtime 最新：用户更新正本「常用 tag 合集.md」后下次运行自动生效，无需手动同步；
+    # 环境变量 MURPHYS_TAG_COLLECTION 可独占指定（换机器/自定义源时用）。
+    cands = []
+    env_p = os.environ.get("MURPHYS_TAG_COLLECTION")
+    if env_p:
+        cands.append(Path(env_p))
+    else:
+        cands.extend([
+            d / "tag-collection.md",
+            d / "references" / "tag-collection.md",
+            d / "常用 tag 合集.md",
+            Path(r"D:\DSH\Project\ComfyUI相关\反推与提示词改写\常用 tag 合集.md"),
+        ])
+    best = None
+    for c in cands:
+        try:
+            if c.exists() and (best is None or c.stat().st_mtime > best.stat().st_mtime):
+                best = c
+        except OSError:
+            continue
+    if best is not None:
+        parts.append("\n## 常用 tag 合集（原样照抄用词表）\n" + best.read_text(encoding="utf-8"))
     return "\n\n".join(parts)
 
 
