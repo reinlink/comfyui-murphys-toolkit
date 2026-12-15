@@ -316,27 +316,6 @@ function applyLatchMode(node) {
     const locked = !!(en && en.value && lk && lk.value);
     const prev = node.__mxMuted || [];
     const next = locked ? exclusiveMuteSet(node) : [];
-    if (locked && Date.now() - (node.__mxDbgTs || 0) > 5000) {
-      node.__mxDbgTs = Date.now();
-      try {
-        const g = app.graph;
-        const links = g && g.links;
-        const sample = [];
-        if (links) {
-          const it = Array.isArray(links) ? links.slice(0, 3) : Object.values(links).slice(0, 3);
-          for (const l of it) sample.push(JSON.stringify(l).slice(0, 200));
-        }
-        fetch("/externalprompt/mute_debug", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            node: String(node.id), next, prev, upstream: fullUpstreamIds(node),
-            linksIsArray: Array.isArray(links), linksType: typeof links, linksLen: links ? (links.length || Object.keys(links).length) : -1,
-            sample,
-            targets767: downstreamTargets("767") ? [...downstreamTargets("767")] : null,
-          }),
-        }).catch(() => {});
-      } catch (e) {}
-    }
     const gph = app.graph;
     for (const id of prev) {
       if (next.indexOf(id) >= 0) continue;
