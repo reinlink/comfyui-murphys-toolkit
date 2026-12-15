@@ -1,0 +1,2717 @@
+{
+ "last_node_id": 733,
+ "last_link_id": 0,
+ "nodes": [
+  {
+   "id": 733,
+   "type": "23d7ad01-251f-43f8-9b2b-d278d38fd960",
+   "pos": [
+    100,
+    100
+   ],
+   "size": [
+    329.0011615326821,
+    403.0747753568745
+   ],
+   "flags": {},
+   "order": 31,
+   "mode": 0,
+   "inputs": [
+    {
+     "label": "画面比例参考",
+     "localized_name": "string_2",
+     "name": "string_2",
+     "shape": 7,
+     "type": "STRING",
+     "link": null
+    },
+    {
+     "label": "角色 tag 输入",
+     "name": "value",
+     "type": "STRING",
+     "widget": {
+      "name": "value"
+     },
+     "link": null
+    },
+    {
+     "label": "画风 tag 输入",
+     "name": "value_1",
+     "type": "STRING",
+     "widget": {
+      "name": "value_1"
+     },
+     "link": null
+    },
+    {
+     "label": "主要描述输入",
+     "name": "value_2",
+     "type": "STRING",
+     "widget": {
+      "name": "value_2"
+     },
+     "link": null
+    },
+    {
+     "label": "额外描述输入",
+     "name": "value_3",
+     "type": "STRING",
+     "widget": {
+      "name": "value_3"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "label": "整合请求输出",
+     "localized_name": "string",
+     "name": "string",
+     "type": "STRING",
+     "links": []
+    }
+   ],
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.42.1",
+    "previewExposures": []
+   },
+   "widgets_values": [
+    "",
+    "",
+    "",
+    ""
+   ],
+   "widgets_values_named": {
+    "value": "",
+    "value_1": "",
+    "value_2": "",
+    "value_3": ""
+   }
+  }
+ ],
+ "links": [],
+ "groups": [],
+ "config": {},
+ "extra": {
+  "frontendVersion": "1.55.18"
+ },
+ "definitions": {
+  "subgraphs": {
+   "0": {
+    "id": "23d7ad01-251f-43f8-9b2b-d278d38fd960",
+    "version": 1,
+    "state": {
+     "lastGroupId": 12,
+     "lastNodeId": 869,
+     "lastLinkId": 1413,
+     "lastRerouteId": 0
+    },
+    "revision": 0,
+    "config": {},
+    "name": "提示词请求整合",
+    "inputNode": {
+     "id": -10,
+     "bounding": [
+      4927.022184742936,
+      1311.2677110054162,
+      128,
+      148
+     ]
+    },
+    "outputNode": {
+     "id": -20,
+     "bounding": [
+      6120.69325450818,
+      1388.6320999263203,
+      128,
+      68
+     ]
+    },
+    "inputs": [
+     {
+      "id": "0bf2bbc0-942b-4662-bb75-16b657b34617",
+      "name": "string_2",
+      "type": "STRING",
+      "linkIds": [
+       1148,
+       1154,
+       1149
+      ],
+      "localized_name": "string_2",
+      "label": "画面比例参考",
+      "shape": 7,
+      "pos": [
+       5031.022184742936,
+       1335.2677110054162
+      ]
+     },
+     {
+      "id": "85b7d932-e7e8-4ed1-a2ee-b730312baf25",
+      "name": "value",
+      "type": "STRING",
+      "linkIds": [
+       1158
+      ],
+      "label": "角色 tag 输入",
+      "pos": [
+       5031.022184742936,
+       1355.2677110054162
+      ]
+     },
+     {
+      "id": "24cf6fd7-3207-4976-be6f-b2cb04ee0b60",
+      "name": "value_1",
+      "type": "STRING",
+      "linkIds": [
+       1159
+      ],
+      "label": "画风 tag 输入",
+      "pos": [
+       5031.022184742936,
+       1375.2677110054162
+      ]
+     },
+     {
+      "id": "708cee4d-d786-4c7d-a14f-a98e79f9583f",
+      "name": "value_2",
+      "type": "STRING",
+      "linkIds": [
+       1160
+      ],
+      "label": "主要描述输入",
+      "pos": [
+       5031.022184742936,
+       1395.2677110054162
+      ]
+     },
+     {
+      "id": "de080b22-dd89-4868-8931-0c1fa486c18b",
+      "name": "value_3",
+      "type": "STRING",
+      "linkIds": [
+       1161
+      ],
+      "label": "额外描述输入",
+      "pos": [
+       5031.022184742936,
+       1415.2677110054162
+      ]
+     }
+    ],
+    "outputs": [
+     {
+      "id": "ab2c033f-32f1-4814-82e1-ab07f7b5ecf8",
+      "name": "string",
+      "type": "STRING",
+      "linkIds": [
+       1155
+      ],
+      "localized_name": "string",
+      "label": "整合请求输出",
+      "pos": [
+       6144.69325450818,
+       1412.6320999263203
+      ]
+     }
+    ],
+    "widgets": [],
+    "nodes": [
+     {
+      "id": 701,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+       5272.271473299661,
+       1601.1861528190223
+      ],
+      "size": [
+       256.67534040642204,
+       142.4815510841563
+      ],
+      "flags": {
+       "collapsed": false
+      },
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "值",
+        "name": "value",
+        "type": "STRING",
+        "widget": {
+         "name": "value"
+        },
+        "link": 1161
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "字符串",
+        "name": "STRING",
+        "type": "STRING",
+        "links": [
+         1111,
+         1113
+        ]
+       }
+      ],
+      "title": "额外备注输入",
+      "properties": {
+       "cnr_id": "comfy-core",
+       "ver": "0.42.1",
+       "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+       ""
+      ],
+      "widgets_values_named": {
+       "value": ""
+      }
+     },
+     {
+      "id": 702,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+       5563.94086236456,
+       1772.7697828600128
+      ],
+      "size": [
+       256.67534040642204,
+       76
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "值",
+        "name": "value",
+        "type": "STRING",
+        "widget": {
+         "name": "value"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "字符串",
+        "name": "STRING",
+        "type": "STRING",
+        "links": [
+         1110
+        ]
+       }
+      ],
+      "title": "画面比例起始",
+      "properties": {
+       "cnr_id": "comfy-core",
+       "ver": "0.42.1",
+       "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+       "画面比例："
+      ],
+      "widgets_values_named": {
+       "value": "画面比例："
+      }
+     },
+     {
+      "id": 703,
+      "type": "JoinStringMulti",
+      "pos": [
+       5566.411581729962,
+       1823.4530724831268
+      ],
+      "size": [
+       270,
+       142
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "string_1",
+        "name": "string_1",
+        "type": "STRING",
+        "link": 1110
+       },
+       {
+        "localized_name": "string_2",
+        "name": "string_2",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1148
+       },
+       {
+        "localized_name": "inputcount",
+        "name": "inputcount",
+        "type": "INT",
+        "widget": {
+         "name": "inputcount"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "delimiter",
+        "name": "delimiter",
+        "type": "STRING",
+        "widget": {
+         "name": "delimiter"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "return_list",
+        "name": "return_list",
+        "type": "BOOLEAN",
+        "widget": {
+         "name": "return_list"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "string",
+        "name": "string",
+        "type": "STRING",
+        "links": [
+         1151
+        ]
+       }
+      ],
+      "title": "画面比例整合",
+      "properties": {
+       "cnr_id": "comfyui-kjnodes",
+       "ver": "1.5.0",
+       "Node name for S&R": "JoinStringMulti"
+      },
+      "widgets_values": [
+       2,
+       "",
+       false,
+       null
+      ],
+      "widgets_values_named": {
+       "inputcount": 2,
+       "delimiter": "",
+       "return_list": false,
+       "Update inputs": null
+      }
+     },
+     {
+      "id": 704,
+      "type": "JoinStringMulti",
+      "pos": [
+       5557.108891976404,
+       1712.8925179021603
+      ],
+      "size": [
+       270,
+       93
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "string_1",
+        "name": "string_1",
+        "type": "STRING",
+        "link": 1111
+       },
+       {
+        "localized_name": "string_2",
+        "name": "string_2",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1154
+       },
+       {
+        "localized_name": "inputcount",
+        "name": "inputcount",
+        "type": "INT",
+        "widget": {
+         "name": "inputcount"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "delimiter",
+        "name": "delimiter",
+        "type": "STRING",
+        "widget": {
+         "name": "delimiter"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "return_list",
+        "name": "return_list",
+        "type": "BOOLEAN",
+        "widget": {
+         "name": "return_list"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "string",
+        "name": "string",
+        "type": "STRING",
+        "links": [
+         1114
+        ]
+       }
+      ],
+      "title": "额外备注输入整合（判断用）",
+      "properties": {
+       "cnr_id": "comfyui-kjnodes",
+       "ver": "1.5.0",
+       "Node name for S&R": "JoinStringMulti"
+      },
+      "widgets_values": [
+       2,
+       " ",
+       false,
+       null
+      ],
+      "widgets_values_named": {
+       "inputcount": 2,
+       "delimiter": " ",
+       "return_list": false,
+       "Update inputs": null
+      }
+     },
+     {
+      "id": 705,
+      "type": "JoinStringMulti",
+      "pos": [
+       5555.508150849959,
+       1653.1024637069888
+      ],
+      "size": [
+       270,
+       93
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "string_1",
+        "name": "string_1",
+        "type": "STRING",
+        "link": 1112
+       },
+       {
+        "localized_name": "string_2",
+        "name": "string_2",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1113
+       },
+       {
+        "localized_name": "inputcount",
+        "name": "inputcount",
+        "type": "INT",
+        "widget": {
+         "name": "inputcount"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "delimiter",
+        "name": "delimiter",
+        "type": "STRING",
+        "widget": {
+         "name": "delimiter"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "return_list",
+        "name": "return_list",
+        "type": "BOOLEAN",
+        "widget": {
+         "name": "return_list"
+        },
+        "link": null
+       },
+       {
+        "name": "string_3",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1153
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "string",
+        "name": "string",
+        "type": "STRING",
+        "links": [
+         1116
+        ]
+       }
+      ],
+      "title": "额外备注整合",
+      "properties": {
+       "cnr_id": "comfyui-kjnodes",
+       "ver": "1.5.0",
+       "Node name for S&R": "JoinStringMulti"
+      },
+      "widgets_values": [
+       3,
+       "\n",
+       false,
+       null
+      ],
+      "widgets_values_named": {
+       "inputcount": 3,
+       "delimiter": "\n",
+       "return_list": false,
+       "Update inputs": null
+      }
+     },
+     {
+      "id": 706,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+       5554.044465408566,
+       1595.6253126671984
+      ],
+      "size": [
+       400,
+       47
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "值",
+        "name": "value",
+        "type": "STRING",
+        "widget": {
+         "name": "value"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "字符串",
+        "name": "STRING",
+        "type": "STRING",
+        "links": [
+         1112
+        ]
+       }
+      ],
+      "title": "额外备注起始",
+      "properties": {
+       "cnr_id": "comfy-core",
+       "ver": "0.42.1",
+       "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+       "# 额外备注："
+      ],
+      "widgets_values_named": {
+       "value": "# 额外备注："
+      }
+     },
+     {
+      "id": 707,
+      "type": "GoohaiAnyExists",
+      "pos": [
+       5709.755862217916,
+       1786.3772452087749
+      ],
+      "size": [
+       210,
+       78
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+       {
+        "label": "字符串",
+        "localized_name": "Any",
+        "name": "Any",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1114
+       }
+      ],
+      "outputs": [
+       {
+        "label": "字符串",
+        "localized_name": "Any",
+        "name": "Any",
+        "type": "STRING",
+        "links": []
+       },
+       {
+        "localized_name": "布尔",
+        "name": "布尔",
+        "type": "BOOLEAN",
+        "links": [
+         1117
+        ]
+       }
+      ],
+      "title": "额外描述判断",
+      "properties": {
+       "aux_id": "goohai/Goohaitools-comfyui",
+       "ver": "b7cb9d3cbea7e6096d12173500d5a1e41cb069be",
+       "Node name for S&R": "GoohaiAnyExists",
+       "gh_input_type": "STRING"
+      },
+      "widgets_values": [
+       "STRING"
+      ],
+      "widgets_values_named": {
+       "gh_input_type": "STRING"
+      }
+     },
+     {
+      "id": 708,
+      "type": "ComfySwitchNode",
+      "pos": [
+       5750.411641740208,
+       1650.7595794300732
+      ],
+      "size": [
+       270,
+       54
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "为假时",
+        "name": "on_false",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1115
+       },
+       {
+        "localized_name": "为真时",
+        "name": "on_true",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1116
+       },
+       {
+        "localized_name": "切换",
+        "name": "switch",
+        "type": "BOOLEAN",
+        "widget": {
+         "name": "switch"
+        },
+        "link": 1117
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "输出",
+        "name": "output",
+        "type": "STRING",
+        "links": [
+         1128
+        ]
+       }
+      ],
+      "title": "额外描述开关",
+      "properties": {
+       "cnr_id": "comfy-core",
+       "ver": "0.42.1",
+       "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+       true
+      ],
+      "widgets_values_named": {
+       "switch": true
+      }
+     },
+     {
+      "id": 709,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+       5267.464744708432,
+       1399.6915052125698
+      ],
+      "size": [
+       256.67534040642204,
+       142.4815510841563
+      ],
+      "flags": {
+       "collapsed": false
+      },
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "值",
+        "name": "value",
+        "type": "STRING",
+        "widget": {
+         "name": "value"
+        },
+        "link": 1160
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "字符串",
+        "name": "STRING",
+        "type": "STRING",
+        "links": [
+         1118,
+         1120
+        ]
+       }
+      ],
+      "title": "主要描述区输入",
+      "properties": {
+       "cnr_id": "comfy-core",
+       "ver": "0.42.1",
+       "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+       ""
+      ],
+      "widgets_values_named": {
+       "value": ""
+      }
+     },
+     {
+      "id": 710,
+      "type": "GoohaiAnyExists",
+      "pos": [
+       5552.547683603034,
+       1520.6045671065042
+      ],
+      "size": [
+       210,
+       78
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+       {
+        "label": "字符串",
+        "localized_name": "Any",
+        "name": "Any",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1118
+       }
+      ],
+      "outputs": [
+       {
+        "label": "字符串",
+        "localized_name": "Any",
+        "name": "Any",
+        "type": "STRING",
+        "links": []
+       },
+       {
+        "localized_name": "布尔",
+        "name": "布尔",
+        "type": "BOOLEAN",
+        "links": [
+         1123
+        ]
+       }
+      ],
+      "title": "主要描述判断",
+      "properties": {
+       "aux_id": "goohai/Goohaitools-comfyui",
+       "ver": "b7cb9d3cbea7e6096d12173500d5a1e41cb069be",
+       "Node name for S&R": "GoohaiAnyExists",
+       "gh_input_type": "STRING"
+      },
+      "widgets_values": [
+       "STRING"
+      ],
+      "widgets_values_named": {
+       "gh_input_type": "STRING"
+      }
+     },
+     {
+      "id": 711,
+      "type": "JoinStringMulti",
+      "pos": [
+       5545.508457139196,
+       1450.255324112038
+      ],
+      "size": [
+       265.9019192678097,
+       93
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "string_1",
+        "name": "string_1",
+        "type": "STRING",
+        "link": 1119
+       },
+       {
+        "localized_name": "string_2",
+        "name": "string_2",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1120
+       },
+       {
+        "localized_name": "inputcount",
+        "name": "inputcount",
+        "type": "INT",
+        "widget": {
+         "name": "inputcount"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "delimiter",
+        "name": "delimiter",
+        "type": "STRING",
+        "widget": {
+         "name": "delimiter"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "return_list",
+        "name": "return_list",
+        "type": "BOOLEAN",
+        "widget": {
+         "name": "return_list"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "string",
+        "name": "string",
+        "type": "STRING",
+        "links": [
+         1122
+        ]
+       }
+      ],
+      "title": "主要描述去整合",
+      "properties": {
+       "cnr_id": "comfyui-kjnodes",
+       "ver": "1.5.0",
+       "Node name for S&R": "JoinStringMulti"
+      },
+      "widgets_values": [
+       2,
+       "\n",
+       false,
+       null
+      ],
+      "widgets_values_named": {
+       "inputcount": 2,
+       "delimiter": "\n",
+       "return_list": false,
+       "Update inputs": null
+      }
+     },
+     {
+      "id": 712,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+       5542.8565169537815,
+       1395.0346155076284
+      ],
+      "size": [
+       400,
+       47
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "值",
+        "name": "value",
+        "type": "STRING",
+        "widget": {
+         "name": "value"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "字符串",
+        "name": "STRING",
+        "type": "STRING",
+        "links": [
+         1119
+        ]
+       }
+      ],
+      "title": "主要描述区起始",
+      "properties": {
+       "cnr_id": "comfy-core",
+       "ver": "0.42.1",
+       "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+       "# 主要描述区："
+      ],
+      "widgets_values_named": {
+       "value": "# 主要描述区："
+      }
+     },
+     {
+      "id": 713,
+      "type": "ComfySwitchNode",
+      "pos": [
+       5721.739724876411,
+       1399.9062190594386
+      ],
+      "size": [
+       270,
+       54
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "为假时",
+        "name": "on_false",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1121
+       },
+       {
+        "localized_name": "为真时",
+        "name": "on_true",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1122
+       },
+       {
+        "localized_name": "切换",
+        "name": "switch",
+        "type": "BOOLEAN",
+        "widget": {
+         "name": "switch"
+        },
+        "link": 1123
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "输出",
+        "name": "output",
+        "type": "STRING",
+        "links": [
+         1127
+        ]
+       }
+      ],
+      "title": "主要描述区开关",
+      "properties": {
+       "cnr_id": "comfy-core",
+       "ver": "0.42.1",
+       "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+       true
+      ],
+      "widgets_values_named": {
+       "switch": true
+      }
+     },
+     {
+      "id": 714,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+       5261.427882821951,
+       1217.3859628236896
+      ],
+      "size": [
+       261.990010798052,
+       119.42273922370714
+      ],
+      "flags": {
+       "collapsed": false
+      },
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "值",
+        "name": "value",
+        "type": "STRING",
+        "widget": {
+         "name": "value"
+        },
+        "link": 1159
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "字符串",
+        "name": "STRING",
+        "type": "STRING",
+        "links": [
+         1125,
+         1129,
+         1141
+        ]
+       }
+      ],
+      "title": "画风 tag 输入",
+      "properties": {
+       "cnr_id": "comfy-core",
+       "ver": "0.42.1",
+       "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+       ""
+      ],
+      "widgets_values_named": {
+       "value": ""
+      }
+     },
+     {
+      "id": 715,
+      "type": "JoinStringMulti",
+      "pos": [
+       5711.744516124656,
+       1280.8678201933715
+      ],
+      "size": [
+       270,
+       142
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "string_1",
+        "name": "string_1",
+        "type": "STRING",
+        "link": 1124
+       },
+       {
+        "localized_name": "string_2",
+        "name": "string_2",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1125
+       },
+       {
+        "localized_name": "inputcount",
+        "name": "inputcount",
+        "type": "INT",
+        "widget": {
+         "name": "inputcount"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "delimiter",
+        "name": "delimiter",
+        "type": "STRING",
+        "widget": {
+         "name": "delimiter"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "return_list",
+        "name": "return_list",
+        "type": "BOOLEAN",
+        "widget": {
+         "name": "return_list"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "string",
+        "name": "string",
+        "type": "STRING",
+        "links": [
+         1131
+        ]
+       }
+      ],
+      "title": "画风 tag 整合",
+      "properties": {
+       "cnr_id": "comfyui-kjnodes",
+       "ver": "1.5.0",
+       "Node name for S&R": "JoinStringMulti"
+      },
+      "widgets_values": [
+       2,
+       "",
+       false,
+       null
+      ],
+      "widgets_values_named": {
+       "inputcount": 2,
+       "delimiter": "",
+       "return_list": false,
+       "Update inputs": null
+      }
+     },
+     {
+      "id": 716,
+      "type": "JoinStringMulti",
+      "pos": [
+       5872.858506026923,
+       1273.8244141613277
+      ],
+      "size": [
+       270,
+       93
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "string_1",
+        "name": "string_1",
+        "type": "STRING",
+        "link": 1126
+       },
+       {
+        "localized_name": "string_2",
+        "name": "string_2",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1127
+       },
+       {
+        "localized_name": "inputcount",
+        "name": "inputcount",
+        "type": "INT",
+        "widget": {
+         "name": "inputcount"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "delimiter",
+        "name": "delimiter",
+        "type": "STRING",
+        "widget": {
+         "name": "delimiter"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "return_list",
+        "name": "return_list",
+        "type": "BOOLEAN",
+        "widget": {
+         "name": "return_list"
+        },
+        "link": null
+       },
+       {
+        "name": "string_3",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1128
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "string",
+        "name": "string",
+        "type": "STRING",
+        "links": [
+         1155
+        ]
+       }
+      ],
+      "title": "提示词整合",
+      "properties": {
+       "cnr_id": "comfyui-kjnodes",
+       "ver": "1.5.0",
+       "Node name for S&R": "JoinStringMulti"
+      },
+      "widgets_values": [
+       3,
+       "\n\n",
+       false,
+       null
+      ],
+      "widgets_values_named": {
+       "inputcount": 3,
+       "delimiter": "\n\n",
+       "return_list": false,
+       "Update inputs": null
+      }
+     },
+     {
+      "id": 717,
+      "type": "GoohaiAnyExists",
+      "pos": [
+       5545.753962831679,
+       1274.8113881633494
+      ],
+      "size": [
+       210,
+       78
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 20,
+      "mode": 0,
+      "inputs": [
+       {
+        "label": "字符串",
+        "localized_name": "Any",
+        "name": "Any",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1129
+       }
+      ],
+      "outputs": [
+       {
+        "label": "字符串",
+        "localized_name": "Any",
+        "name": "Any",
+        "type": "STRING",
+        "links": []
+       },
+       {
+        "localized_name": "布尔",
+        "name": "布尔",
+        "type": "BOOLEAN",
+        "links": [
+         1132
+        ]
+       }
+      ],
+      "title": "画风 tag 判断",
+      "properties": {
+       "aux_id": "goohai/Goohaitools-comfyui",
+       "ver": "b7cb9d3cbea7e6096d12173500d5a1e41cb069be",
+       "Node name for S&R": "GoohaiAnyExists",
+       "gh_input_type": "STRING"
+      },
+      "widgets_values": [
+       "STRING"
+      ],
+      "widgets_values_named": {
+       "gh_input_type": "STRING"
+      }
+     },
+     {
+      "id": 718,
+      "type": "ComfySwitchNode",
+      "pos": [
+       5736.789676841363,
+       1216.81539178241
+      ],
+      "size": [
+       270,
+       54
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 21,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "为假时",
+        "name": "on_false",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1130
+       },
+       {
+        "localized_name": "为真时",
+        "name": "on_true",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1131
+       },
+       {
+        "localized_name": "切换",
+        "name": "switch",
+        "type": "BOOLEAN",
+        "widget": {
+         "name": "switch"
+        },
+        "link": 1132
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "输出",
+        "name": "output",
+        "type": "STRING",
+        "links": [
+         1147
+        ]
+       }
+      ],
+      "title": "画风开关",
+      "properties": {
+       "cnr_id": "comfy-core",
+       "ver": "0.42.1",
+       "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+       true
+      ],
+      "widgets_values_named": {
+       "switch": true
+      }
+     },
+     {
+      "id": 719,
+      "type": "ComfySwitchNode",
+      "pos": [
+       5869.316278644357,
+       1216.1334927263376
+      ],
+      "size": [
+       270,
+       54
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 22,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "为假时",
+        "name": "on_false",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1133
+       },
+       {
+        "localized_name": "为真时",
+        "name": "on_true",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1134
+       },
+       {
+        "localized_name": "切换",
+        "name": "switch",
+        "type": "BOOLEAN",
+        "widget": {
+         "name": "switch"
+        },
+        "link": 1135
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "输出",
+        "name": "output",
+        "type": "STRING",
+        "links": [
+         1126
+        ]
+       }
+      ],
+      "title": "tag 区开关",
+      "properties": {
+       "cnr_id": "comfy-core",
+       "ver": "0.42.1",
+       "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+       true
+      ],
+      "widgets_values_named": {
+       "switch": true
+      }
+     },
+     {
+      "id": 720,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+       5542.020734758044,
+       1209.4233612746
+      ],
+      "size": [
+       400,
+       47
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "值",
+        "name": "value",
+        "type": "STRING",
+        "widget": {
+         "name": "value"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "字符串",
+        "name": "STRING",
+        "type": "STRING",
+        "links": [
+         1124
+        ]
+       }
+      ],
+      "title": "画风 tag 起始",
+      "properties": {
+       "cnr_id": "comfy-core",
+       "ver": "0.42.1",
+       "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+       "  - 画风 tag："
+      ],
+      "widgets_values_named": {
+       "value": "  - 画风 tag："
+      }
+     },
+     {
+      "id": 721,
+      "type": "GoohaiAnyExists",
+      "pos": [
+       5867.985700131956,
+       1165.902087767655
+      ],
+      "size": [
+       210,
+       78
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 23,
+      "mode": 0,
+      "inputs": [
+       {
+        "label": "字符串",
+        "localized_name": "Any",
+        "name": "Any",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1136
+       }
+      ],
+      "outputs": [
+       {
+        "label": "字符串",
+        "localized_name": "Any",
+        "name": "Any",
+        "type": "STRING",
+        "links": []
+       },
+       {
+        "localized_name": "布尔",
+        "name": "布尔",
+        "type": "BOOLEAN",
+        "links": [
+         1135
+        ]
+       }
+      ],
+      "title": "tag 区判断",
+      "properties": {
+       "aux_id": "goohai/Goohaitools-comfyui",
+       "ver": "b7cb9d3cbea7e6096d12173500d5a1e41cb069be",
+       "Node name for S&R": "GoohaiAnyExists",
+       "gh_input_type": "STRING"
+      },
+      "widgets_values": [
+       "STRING"
+      ],
+      "widgets_values_named": {
+       "gh_input_type": "STRING"
+      }
+     },
+     {
+      "id": 722,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+       5254.682077798156,
+       1042.3130727329126
+      ],
+      "size": [
+       265.4188304055533,
+       113.42230491057853
+      ],
+      "flags": {
+       "collapsed": false
+      },
+      "order": 24,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "值",
+        "name": "value",
+        "type": "STRING",
+        "widget": {
+         "name": "value"
+        },
+        "link": 1158
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "字符串",
+        "name": "STRING",
+        "type": "STRING",
+        "links": [
+         1138,
+         1139,
+         1140
+        ]
+       }
+      ],
+      "title": "角色 tag 输入",
+      "properties": {
+       "cnr_id": "comfy-core",
+       "ver": "0.42.1",
+       "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+       ""
+      ],
+      "widgets_values_named": {
+       "value": ""
+      }
+     },
+     {
+      "id": 723,
+      "type": "JoinStringMulti",
+      "pos": [
+       5696.558259507934,
+       1128.8318574939763
+      ],
+      "size": [
+       270,
+       142
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 25,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "string_1",
+        "name": "string_1",
+        "type": "STRING",
+        "link": 1137
+       },
+       {
+        "localized_name": "string_2",
+        "name": "string_2",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1138
+       },
+       {
+        "localized_name": "inputcount",
+        "name": "inputcount",
+        "type": "INT",
+        "widget": {
+         "name": "inputcount"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "delimiter",
+        "name": "delimiter",
+        "type": "STRING",
+        "widget": {
+         "name": "delimiter"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "return_list",
+        "name": "return_list",
+        "type": "BOOLEAN",
+        "widget": {
+         "name": "return_list"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "string",
+        "name": "string",
+        "type": "STRING",
+        "links": [
+         1143
+        ]
+       }
+      ],
+      "title": "角色 tag 整合",
+      "properties": {
+       "cnr_id": "comfyui-kjnodes",
+       "ver": "1.5.0",
+       "Node name for S&R": "JoinStringMulti"
+      },
+      "widgets_values": [
+       2,
+       "",
+       false,
+       null
+      ],
+      "widgets_values_named": {
+       "inputcount": 2,
+       "delimiter": "",
+       "return_list": false,
+       "Update inputs": null
+      }
+     },
+     {
+      "id": 724,
+      "type": "GoohaiAnyExists",
+      "pos": [
+       5548.882018689446,
+       1130.2446873168742
+      ],
+      "size": [
+       210,
+       78
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 26,
+      "mode": 0,
+      "inputs": [
+       {
+        "label": "字符串",
+        "localized_name": "Any",
+        "name": "Any",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1139
+       }
+      ],
+      "outputs": [
+       {
+        "label": "字符串",
+        "localized_name": "Any",
+        "name": "Any",
+        "type": "STRING",
+        "links": []
+       },
+       {
+        "localized_name": "布尔",
+        "name": "布尔",
+        "type": "BOOLEAN",
+        "links": [
+         1144
+        ]
+       }
+      ],
+      "title": "角色 tag 判断",
+      "properties": {
+       "aux_id": "goohai/Goohaitools-comfyui",
+       "ver": "b7cb9d3cbea7e6096d12173500d5a1e41cb069be",
+       "Node name for S&R": "GoohaiAnyExists",
+       "gh_input_type": "STRING"
+      },
+      "widgets_values": [
+       "STRING"
+      ],
+      "widgets_values_named": {
+       "gh_input_type": "STRING"
+      }
+     },
+     {
+      "id": 725,
+      "type": "JoinStringMulti",
+      "pos": [
+       5859.23622325818,
+       1117.574514514469
+      ],
+      "size": [
+       270,
+       93
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 27,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "string_1",
+        "name": "string_1",
+        "type": "STRING",
+        "link": 1140
+       },
+       {
+        "localized_name": "string_2",
+        "name": "string_2",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1141
+       },
+       {
+        "localized_name": "inputcount",
+        "name": "inputcount",
+        "type": "INT",
+        "widget": {
+         "name": "inputcount"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "delimiter",
+        "name": "delimiter",
+        "type": "STRING",
+        "widget": {
+         "name": "delimiter"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "return_list",
+        "name": "return_list",
+        "type": "BOOLEAN",
+        "widget": {
+         "name": "return_list"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "string",
+        "name": "string",
+        "type": "STRING",
+        "links": [
+         1136
+        ]
+       }
+      ],
+      "title": "tag 区输入整合（判断用）",
+      "properties": {
+       "cnr_id": "comfyui-kjnodes",
+       "ver": "1.5.0",
+       "Node name for S&R": "JoinStringMulti"
+      },
+      "widgets_values": [
+       2,
+       " ",
+       false,
+       null
+      ],
+      "widgets_values_named": {
+       "inputcount": 2,
+       "delimiter": " ",
+       "return_list": false,
+       "Update inputs": null
+      }
+     },
+     {
+      "id": 726,
+      "type": "ComfySwitchNode",
+      "pos": [
+       5707.0513185982545,
+       1075.3140682157286
+      ],
+      "size": [
+       270,
+       54
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 28,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "为假时",
+        "name": "on_false",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1142
+       },
+       {
+        "localized_name": "为真时",
+        "name": "on_true",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1143
+       },
+       {
+        "localized_name": "切换",
+        "name": "switch",
+        "type": "BOOLEAN",
+        "widget": {
+         "name": "switch"
+        },
+        "link": 1144
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "输出",
+        "name": "output",
+        "type": "STRING",
+        "links": [
+         1146
+        ]
+       }
+      ],
+      "title": "角色开关",
+      "properties": {
+       "cnr_id": "comfy-core",
+       "ver": "0.42.1",
+       "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+       true
+      ],
+      "widgets_values_named": {
+       "switch": true
+      }
+     },
+     {
+      "id": 727,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+       5537.266298280287,
+       1062.0982640514337
+      ],
+      "size": [
+       400,
+       47
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "值",
+        "name": "value",
+        "type": "STRING",
+        "widget": {
+         "name": "value"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "字符串",
+        "name": "STRING",
+        "type": "STRING",
+        "links": [
+         1137
+        ]
+       }
+      ],
+      "title": "角色 tag 起始",
+      "properties": {
+       "cnr_id": "comfy-core",
+       "ver": "0.42.1",
+       "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+       "  - 角色 tag："
+      ],
+      "widgets_values_named": {
+       "value": "  - 角色 tag："
+      }
+     },
+     {
+      "id": 728,
+      "type": "JoinStringMulti",
+      "pos": [
+       5858.257810446965,
+       1071.4826270759131
+      ],
+      "size": [
+       270,
+       93
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 29,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "string_1",
+        "name": "string_1",
+        "type": "STRING",
+        "link": 1145
+       },
+       {
+        "localized_name": "string_2",
+        "name": "string_2",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1146
+       },
+       {
+        "localized_name": "inputcount",
+        "name": "inputcount",
+        "type": "INT",
+        "widget": {
+         "name": "inputcount"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "delimiter",
+        "name": "delimiter",
+        "type": "STRING",
+        "widget": {
+         "name": "delimiter"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "return_list",
+        "name": "return_list",
+        "type": "BOOLEAN",
+        "widget": {
+         "name": "return_list"
+        },
+        "link": null
+       },
+       {
+        "name": "string_3",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1147
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "string",
+        "name": "string",
+        "type": "STRING",
+        "links": [
+         1134
+        ]
+       }
+      ],
+      "title": "tag 区整合",
+      "properties": {
+       "cnr_id": "comfyui-kjnodes",
+       "ver": "1.5.0",
+       "Node name for S&R": "JoinStringMulti"
+      },
+      "widgets_values": [
+       3,
+       "\n",
+       false,
+       null
+      ],
+      "widgets_values_named": {
+       "inputcount": 3,
+       "delimiter": "\n",
+       "return_list": false,
+       "Update inputs": null
+      }
+     },
+     {
+      "id": 729,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+       5544.6201487839535,
+       1008.2419792378307
+      ],
+      "size": [
+       400,
+       47
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "值",
+        "name": "value",
+        "type": "STRING",
+        "widget": {
+         "name": "value"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "字符串",
+        "name": "STRING",
+        "type": "STRING",
+        "links": [
+         1145
+        ]
+       }
+      ],
+      "title": "tag 区起始",
+      "properties": {
+       "cnr_id": "comfy-core",
+       "ver": "0.42.1",
+       "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+       "# tag 区："
+      ],
+      "widgets_values_named": {
+       "value": "# tag 区："
+      }
+     },
+     {
+      "id": 730,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+       5544.612589393024,
+       941.1616739219646
+      ],
+      "size": [
+       210,
+       47
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "值",
+        "name": "value",
+        "type": "STRING",
+        "widget": {
+         "name": "value"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "字符串",
+        "name": "STRING",
+        "type": "STRING",
+        "links": [
+         1115,
+         1121,
+         1130,
+         1133,
+         1142,
+         1152
+        ]
+       }
+      ],
+      "title": "占位空白",
+      "properties": {
+       "cnr_id": "comfy-core",
+       "ver": "0.42.1",
+       "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+       ""
+      ],
+      "widgets_values_named": {
+       "value": ""
+      }
+     },
+     {
+      "id": 731,
+      "type": "ComfySwitchNode",
+      "pos": [
+       5564.72204580523,
+       1934.102525930676
+      ],
+      "size": [
+       210,
+       54
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 30,
+      "mode": 0,
+      "inputs": [
+       {
+        "localized_name": "为假时",
+        "name": "on_false",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1152
+       },
+       {
+        "localized_name": "为真时",
+        "name": "on_true",
+        "shape": 7,
+        "type": "STRING",
+        "link": 1151
+       },
+       {
+        "localized_name": "切换",
+        "name": "switch",
+        "type": "BOOLEAN",
+        "widget": {
+         "name": "switch"
+        },
+        "link": 1150
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "输出",
+        "name": "output",
+        "type": "STRING",
+        "links": [
+         1153
+        ]
+       }
+      ],
+      "title": "画面比例开关",
+      "properties": {
+       "cnr_id": "comfy-core",
+       "ver": "0.42.1",
+       "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+       true
+      ],
+      "widgets_values_named": {
+       "switch": true
+      }
+     },
+     {
+      "id": 732,
+      "type": "GoohaiAnyExists",
+      "pos": [
+       5568.178430871292,
+       1878.7977744506757
+      ],
+      "size": [
+       210,
+       78
+      ],
+      "flags": {
+       "collapsed": true
+      },
+      "order": 31,
+      "mode": 0,
+      "inputs": [
+       {
+        "label": "Any",
+        "localized_name": "Any",
+        "name": "Any",
+        "shape": 7,
+        "type": "*",
+        "link": 1149
+       }
+      ],
+      "outputs": [
+       {
+        "label": "Any",
+        "localized_name": "Any",
+        "name": "Any",
+        "type": "*",
+        "links": []
+       },
+       {
+        "localized_name": "布尔",
+        "name": "布尔",
+        "type": "BOOLEAN",
+        "links": [
+         1150
+        ]
+       }
+      ],
+      "title": "画面比例判断",
+      "properties": {
+       "aux_id": "goohai/Goohaitools-comfyui",
+       "ver": "b7cb9d3cbea7e6096d12173500d5a1e41cb069be",
+       "Node name for S&R": "GoohaiAnyExists",
+       "gh_input_type": "ANY"
+      },
+      "widgets_values": [
+       "ANY"
+      ],
+      "widgets_values_named": {
+       "gh_input_type": "ANY"
+      }
+     }
+    ],
+    "groups": [],
+    "links": [
+     {
+      "id": 1110,
+      "origin_id": 702,
+      "origin_slot": 0,
+      "target_id": 703,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1111,
+      "origin_id": 701,
+      "origin_slot": 0,
+      "target_id": 704,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1112,
+      "origin_id": 706,
+      "origin_slot": 0,
+      "target_id": 705,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1113,
+      "origin_id": 701,
+      "origin_slot": 0,
+      "target_id": 705,
+      "target_slot": 1,
+      "type": "STRING"
+     },
+     {
+      "id": 1153,
+      "origin_id": 731,
+      "origin_slot": 0,
+      "target_id": 705,
+      "target_slot": 5,
+      "type": "STRING"
+     },
+     {
+      "id": 1114,
+      "origin_id": 704,
+      "origin_slot": 0,
+      "target_id": 707,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1115,
+      "origin_id": 730,
+      "origin_slot": 0,
+      "target_id": 708,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1116,
+      "origin_id": 705,
+      "origin_slot": 0,
+      "target_id": 708,
+      "target_slot": 1,
+      "type": "STRING"
+     },
+     {
+      "id": 1117,
+      "origin_id": 707,
+      "origin_slot": 1,
+      "target_id": 708,
+      "target_slot": 2,
+      "type": "BOOLEAN"
+     },
+     {
+      "id": 1118,
+      "origin_id": 709,
+      "origin_slot": 0,
+      "target_id": 710,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1119,
+      "origin_id": 712,
+      "origin_slot": 0,
+      "target_id": 711,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1120,
+      "origin_id": 709,
+      "origin_slot": 0,
+      "target_id": 711,
+      "target_slot": 1,
+      "type": "STRING"
+     },
+     {
+      "id": 1121,
+      "origin_id": 730,
+      "origin_slot": 0,
+      "target_id": 713,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1122,
+      "origin_id": 711,
+      "origin_slot": 0,
+      "target_id": 713,
+      "target_slot": 1,
+      "type": "STRING"
+     },
+     {
+      "id": 1123,
+      "origin_id": 710,
+      "origin_slot": 1,
+      "target_id": 713,
+      "target_slot": 2,
+      "type": "BOOLEAN"
+     },
+     {
+      "id": 1124,
+      "origin_id": 720,
+      "origin_slot": 0,
+      "target_id": 715,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1125,
+      "origin_id": 714,
+      "origin_slot": 0,
+      "target_id": 715,
+      "target_slot": 1,
+      "type": "STRING"
+     },
+     {
+      "id": 1126,
+      "origin_id": 719,
+      "origin_slot": 0,
+      "target_id": 716,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1127,
+      "origin_id": 713,
+      "origin_slot": 0,
+      "target_id": 716,
+      "target_slot": 1,
+      "type": "STRING"
+     },
+     {
+      "id": 1128,
+      "origin_id": 708,
+      "origin_slot": 0,
+      "target_id": 716,
+      "target_slot": 5,
+      "type": "STRING"
+     },
+     {
+      "id": 1129,
+      "origin_id": 714,
+      "origin_slot": 0,
+      "target_id": 717,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1130,
+      "origin_id": 730,
+      "origin_slot": 0,
+      "target_id": 718,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1131,
+      "origin_id": 715,
+      "origin_slot": 0,
+      "target_id": 718,
+      "target_slot": 1,
+      "type": "STRING"
+     },
+     {
+      "id": 1132,
+      "origin_id": 717,
+      "origin_slot": 1,
+      "target_id": 718,
+      "target_slot": 2,
+      "type": "BOOLEAN"
+     },
+     {
+      "id": 1133,
+      "origin_id": 730,
+      "origin_slot": 0,
+      "target_id": 719,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1134,
+      "origin_id": 728,
+      "origin_slot": 0,
+      "target_id": 719,
+      "target_slot": 1,
+      "type": "STRING"
+     },
+     {
+      "id": 1135,
+      "origin_id": 721,
+      "origin_slot": 1,
+      "target_id": 719,
+      "target_slot": 2,
+      "type": "BOOLEAN"
+     },
+     {
+      "id": 1136,
+      "origin_id": 725,
+      "origin_slot": 0,
+      "target_id": 721,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1137,
+      "origin_id": 727,
+      "origin_slot": 0,
+      "target_id": 723,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1138,
+      "origin_id": 722,
+      "origin_slot": 0,
+      "target_id": 723,
+      "target_slot": 1,
+      "type": "STRING"
+     },
+     {
+      "id": 1139,
+      "origin_id": 722,
+      "origin_slot": 0,
+      "target_id": 724,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1140,
+      "origin_id": 722,
+      "origin_slot": 0,
+      "target_id": 725,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1141,
+      "origin_id": 714,
+      "origin_slot": 0,
+      "target_id": 725,
+      "target_slot": 1,
+      "type": "STRING"
+     },
+     {
+      "id": 1142,
+      "origin_id": 730,
+      "origin_slot": 0,
+      "target_id": 726,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1143,
+      "origin_id": 723,
+      "origin_slot": 0,
+      "target_id": 726,
+      "target_slot": 1,
+      "type": "STRING"
+     },
+     {
+      "id": 1144,
+      "origin_id": 724,
+      "origin_slot": 1,
+      "target_id": 726,
+      "target_slot": 2,
+      "type": "BOOLEAN"
+     },
+     {
+      "id": 1145,
+      "origin_id": 729,
+      "origin_slot": 0,
+      "target_id": 728,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1146,
+      "origin_id": 726,
+      "origin_slot": 0,
+      "target_id": 728,
+      "target_slot": 1,
+      "type": "STRING"
+     },
+     {
+      "id": 1147,
+      "origin_id": 718,
+      "origin_slot": 0,
+      "target_id": 728,
+      "target_slot": 5,
+      "type": "STRING"
+     },
+     {
+      "id": 1152,
+      "origin_id": 730,
+      "origin_slot": 0,
+      "target_id": 731,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1151,
+      "origin_id": 703,
+      "origin_slot": 0,
+      "target_id": 731,
+      "target_slot": 1,
+      "type": "STRING"
+     },
+     {
+      "id": 1150,
+      "origin_id": 732,
+      "origin_slot": 1,
+      "target_id": 731,
+      "target_slot": 2,
+      "type": "BOOLEAN"
+     },
+     {
+      "id": 1148,
+      "origin_id": -10,
+      "origin_slot": 0,
+      "target_id": 703,
+      "target_slot": 1,
+      "type": "STRING"
+     },
+     {
+      "id": 1154,
+      "origin_id": -10,
+      "origin_slot": 0,
+      "target_id": 704,
+      "target_slot": 1,
+      "type": "STRING"
+     },
+     {
+      "id": 1149,
+      "origin_id": -10,
+      "origin_slot": 0,
+      "target_id": 732,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1155,
+      "origin_id": 716,
+      "origin_slot": 0,
+      "target_id": -20,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1158,
+      "origin_id": -10,
+      "origin_slot": 1,
+      "target_id": 722,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1159,
+      "origin_id": -10,
+      "origin_slot": 2,
+      "target_id": 714,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1160,
+      "origin_id": -10,
+      "origin_slot": 3,
+      "target_id": 709,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 1161,
+      "origin_id": -10,
+      "origin_slot": 4,
+      "target_id": 701,
+      "target_slot": 0,
+      "type": "STRING"
+     }
+    ],
+    "extra": {}
+   }
+  }
+ },
+ "version": 0.4
+}

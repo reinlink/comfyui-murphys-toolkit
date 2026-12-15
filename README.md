@@ -41,6 +41,10 @@ ComfyUI 自制插件工具包（合并维护）。分类前缀 `Murphys Toolkit`
 可选清空 easy-use 的 TaggedCache（默认开，等价 `remove_cache('*')`）与 ComfyUI 核心执行缓存（默认关——它释放内存最多，但会连节点复用缓存一起清掉）。
 ANY 直通，可插任意连线；控制台打印清理前后的显存/内存对比。
 
+## 示例：提示词请求整合子工作流
+
+`examples/prompt_request_subgraph.json` —— 在 ComfyUI 里直接打开（Open / 拖入画布）。含「提示词请求整合」子图（32 内部节点）：把角色 tag / 画风 tag / 主要描述 / 额外备注拼成双区请求串（`# tag 区：` → `  - 角色 tag：`、`  - 画风 tag：`，`# 主要描述区：`，`# 额外备注：`；空节自动跳过），对应内置 `krea2-prompt-fusion` 技能的输入约定。输出「整合请求输出」接外部提示词增强节点的「请求文本」。依赖：PrimitiveStringMultiline、ComfySwitchNode（核心内置）；JoinStringMulti（comfyui-kjnodes）、GoohaiAnyExists（Goohaitools-comfyui），缺则 Manager 安装。示例文案（角色/画风 tag、备注）已全部置空，仅保留格式模板与接口标签。
+
 ## 写自己的 skill
 
 `skills/<name>/` 放 `SKILL.md`（frontmatter + 正文），描述目标模型提示词格式与改写规则；参考内置 `krea2-prompt-fusion`。
