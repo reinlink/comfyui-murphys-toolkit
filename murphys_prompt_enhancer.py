@@ -25,9 +25,9 @@ _FORCE_REFRESH: set = set()
 _API_LOG: list = []
 
 
-def _log_api(model, ok, length):
+def _log_api(model, ok, length, sys_len=0):
     import time as _t
-    _API_LOG.append({"ts": int(_t.time() * 1000), "model": model, "ok": ok, "len": length})
+    _API_LOG.append({"ts": int(_t.time() * 1000), "model": model, "ok": ok, "len": length, "sys_len": sys_len})
     if len(_API_LOG) > 20:
         del _API_LOG[:-20]
 
@@ -293,7 +293,7 @@ class ExternalPromptEnhancer:
             raise ValueError(f"API 返回异常：{json.dumps(data, ensure_ascii=False)[:500]}") from None
 
         result = _clean_output(out)
-        _log_api(模型名称, True, len(result))
+        _log_api(模型名称, True, len(result), len(system))
         return (result,)
 
 NODE_CLASS_MAPPINGS = {
