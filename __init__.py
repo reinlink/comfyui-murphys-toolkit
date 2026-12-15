@@ -93,6 +93,20 @@ async def ep_mute_debug_get(request):
     return web.json_response({"ok": True, "debug": _MUTE_DEBUG})
 
 
+@PromptServer.instance.routes.post("/externalprompt/basalt_unload")
+async def ep_basalt_unload(request):
+    import os as _os
+    import urllib.request as _ur
+    port = _os.environ.get("MURPHYS_BASALT_PORT", "8081")
+    try:
+        req = _ur.Request("http://127.0.0.1:{}/v1/unload".format(port), data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
+        with _ur.urlopen(req, timeout=30) as r:
+            body = r.read(512).decode("utf-8", "replace")
+        return web.json_response({"ok": True, "resp": body[:200]})
+    except Exception as e:
+        return web.json_response({"ok": False, "error": str(e)})
+
+
 @PromptServer.instance.routes.get("/externalprompt/api_log")
 async def ep_api_log(request):
     from .murphys_prompt_enhancer import _API_LOG
