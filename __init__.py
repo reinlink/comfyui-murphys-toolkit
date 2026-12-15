@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 """Murphys Toolkit — ComfyUI 自制插件工具包。
 
-合并三个节点包，便于统一维护与发布：
+合并四个节点包，便于统一维护与发布：
 - Murphys 外部提示词增强 · 通用（技能 · 外部API）  —— ExternalPromptEnhancer
 - Murphys 自锁闩 · 通用（任意输入）               —— MurphysLatch
 - Murphys Basalt 卸载模型                         —— BasaltUnload（显存/内存释放闸门）
+- Murphys 深度清理显存与内存                       —— MurphysCleanMemory（easy cleanGpuUsed 增强克隆）
 
 服务端路由（提示词增强配套）：
 - GET  /externalprompt/skills
@@ -33,9 +34,13 @@ from .murphys_basalt_unload import (
     NODE_CLASS_MAPPINGS as _BS_MAP,
     NODE_DISPLAY_NAME_MAPPINGS as _BS_DISP,
 )
+from .murphys_clean_memory import (
+    NODE_CLASS_MAPPINGS as _CM_MAP,
+    NODE_DISPLAY_NAME_MAPPINGS as _CM_DISP,
+)
 
-NODE_CLASS_MAPPINGS = {**_ENH_MAP, **_LT_MAP, **_BS_MAP}
-NODE_DISPLAY_NAME_MAPPINGS = {**_ENH_DISP, **_LT_DISP, **_BS_DISP}
+NODE_CLASS_MAPPINGS = {**_ENH_MAP, **_LT_MAP, **_BS_MAP, **_CM_MAP}
+NODE_DISPLAY_NAME_MAPPINGS = {**_ENH_DISP, **_LT_DISP, **_BS_DISP, **_CM_DISP}
 WEB_DIRECTORY = "./web/js"
 
 __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS", "WEB_DIRECTORY"]
