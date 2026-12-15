@@ -32,7 +32,7 @@ ComfyUI 自制插件工具包（合并维护）。分类前缀 `Murphys Toolkit`
 
 ## Basalt 卸载模型
 
-`POST /v1/unload` 卸载 basalt 当前模型 → 等待 N 秒 → 直通。IS_CHANGED=NaN 保证每次排队真执行。
+`POST /v1/unload` 卸载 basalt 当前模型 → 等待 N 秒 → 直通。走默认输入缓存：输入文本变化（重抽）才真执行卸载，锁定复用时缓存跳过，不再以 NaN 污染下游缓存键。
 
 ## 写自己的 skill
 

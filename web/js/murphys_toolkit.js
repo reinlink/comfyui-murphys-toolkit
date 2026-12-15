@@ -485,15 +485,25 @@ function fullUpstreamIds(node) {
   return ids;
 }
 
-// ---- 队列前卸载 basalt：包裹 app.queuePrompt，排队前先调服务端路由卸载（不再依赖图内节点，
-// 避免 IS_CHANGED=NaN 节点进入祖先签名链污染下游缓存） ----
+// ---- 队列前条件卸载 basalt：包裹 app.queuePrompt，排队前调服务端路由卸载。
+// prompt 里有激活的 ExternalPromptEnhancer（捕获轮）时跳过——卸了 basalt 每抽要多付 ~38s 冷加载，
+// 且捕获轮的「API 调用后、采样前」卸载由图内 BasaltUnload 节点负责（其 IS_CHANGED=NaN 已移除，不再污染缓存）；
+// 锁定轮图内节点会被输入缓存跳过，由本包裹在排队时腾显存。 ----
 app.registerExtension({
   name: "Murphys.Toolkit.BasaltQueueUnload",
   setup() {
     const origQP = app.queuePrompt.bind(app);
     app.queuePrompt = async function (...args) {
       try {
-        await fetch("/externalprompt/basalt_unload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) });
+        const p = await app.graphToPrompt();
+        let hasEnhancer = false;
+        for (const k in (p && p.output) || {}) {
+          const v = p.output[k];
+          if (v && (v.class_type === "ExternalPromptEnhancer" || v.type === "ExternalPromptEnhancer")) { hasEnhancer = true; break; }
+        }
+        if (!hasEnhancer) {
+          await fetch("/externalprompt/basalt_unload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) });
+        }
       } catch (e) {}
       return origQP(...args);
     };

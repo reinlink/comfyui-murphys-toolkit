@@ -8,8 +8,9 @@ r"""ComfyUI 节点：卸载本机 basalt 服务已加载的模型，等待若干
 设计要点：
 - ANY 直通：输入/输出均为 "*" 通配类型（与 VideoHelperSuite Unbatch 同款 Any 包装），
   可插在任意一条连线上执行；下游节点在本节点完成后才会执行，天然形成"闸门"。
-- IS_CHANGED 返回 NaN：强制缓存失效，保证每次排队运行都真正执行卸载，
-  而不是被 ComfyUI 的输出缓存跳过。
+- 不定义 IS_CHANGED：走默认输入缓存。文本变化（重抽）→ 重跑卸载；
+  文本不变（锁定复用）→ 缓存跳过。避免 NaN 经 caching.py 的祖先签名链
+  污染所有下游节点的缓存键（采样器因此永远无法命中缓存）。
 - 卸载失败（服务未启动/端口不通）视为"无模型可卸"，打控制台警告后照常放行。
 """
 
@@ -62,11 +63,6 @@ class BasaltUnload:
         "等待 wait_seconds 秒后把 data 原样放行给下游。"
         "服务连不通时视为无模型可卸，仅打印警告并照常放行。"
     )
-
-    @classmethod
-    def IS_CHANGED(cls, **kwargs):
-        # NaN != NaN -> 缓存永远失效，保证每次排队运行都执行卸载
-        return float("NaN")
 
     def unload_and_pass(self, data, port, wait_seconds):
         wait = self._sleep_seconds(wait_seconds)
