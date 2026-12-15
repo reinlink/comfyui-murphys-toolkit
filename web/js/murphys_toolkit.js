@@ -485,6 +485,83 @@ function fullUpstreamIds(node) {
   return ids;
 }
 
+// ---- 采样门：锁定 + (锁定文本,种子) 与上次采样器执行时一致 → mute KSampler 跳过 ----
+function mxLatchState() {
+  try {
+    const g = app.graph;
+    if (!g) return null;
+    let text = "";
+    let locked = false;
+    for (const n of g._nodes || []) {
+      if (n.type !== LATCH_TYPE) continue;
+      const w = (name) => (n.widgets || []).find((x) => x.name === name);
+      const en = w("启用自锁");
+      const lk = w("自锁开关");
+      const tx = w("锁定文本");
+      if (en && en.value && lk && lk.value) {
+        locked = true;
+        text = tx ? String(tx.value ?? "") : "";
+      }
+    }
+    const seeds = [];
+    for (const n of g._nodes || []) {
+      if (/^Seed/.test(n.type)) {
+        for (const w of n.widgets || []) {
+          if (/seed/i.test(w.name)) seeds.push(n.id + ":" + String(w.value ?? ""));
+        }
+      }
+    }
+    seeds.sort();
+    return { locked, text, seeds: seeds.join("|") };
+  } catch (e) { return null; }
+}
+function mxSamplerIds() {
+  const ids = [];
+  try {
+    for (const n of app.graph._nodes || []) if (/KSampler/.test(n.type)) ids.push(String(n.id));
+  } catch (e) {}
+  return ids;
+}
+function mxRecordSamplerExec() {
+  const st = mxLatchState();
+  if (st) window.__mxLastSamplerState = JSON.stringify(st);
+}
+// 采样器执行后记录状态（onExecuted 钩子）
+app.registerExtension({
+  name: "Murphys.Toolkit.SamplerRecord",
+  async beforeRegisterNodeDef(nodeType, nodeData) {
+    if (!/KSampler/.test(nodeData.name || "")) return;
+    const origExec = nodeType.prototype.onExecuted;
+    nodeType.prototype.onExecuted = function (output) {
+      const r = origExec ? origExec.apply(this, arguments) : undefined;
+      mxRecordSamplerExec();
+      return r;
+    };
+  },
+});
+// 轮询内执行采样门：状态一致且锁定 → mute；不一致或解锁 → 恢复
+function mxApplySamplerGate() {
+  try {
+    const g = app.graph;
+    if (!g) return;
+    const st = mxLatchState();
+    const ids = mxSamplerIds();
+    const cur = st ? JSON.stringify(st) : null;
+    const skip = !!(st && st.locked && cur && window.__mxLastSamplerState && cur === window.__mxLastSamplerState);
+    for (const id of ids) {
+      const n = g.getNodeById ? g.getNodeById(id) : null;
+      if (!n) continue;
+      const want = skip ? 2 : 0;
+      if (n.mode !== want && !(skip === false && n.mode === 2 && !ids.includes(String(n.id)))) {
+        if (skip) n.mode = 2;
+        else if (n.__mxGateMuted) { n.mode = 0; n.__mxGateMuted = false; }
+      }
+      if (skip && n.mode === 2) n.__mxGateMuted = true;
+    }
+    g.setDirtyCanvas(true, true);
+  } catch (e) {}
+}
+
 app.registerExtension({
   name: "Murphys.Toolkit.LatchPoll",
   setup() {
@@ -534,6 +611,7 @@ app.registerExtension({
             if (en && en.value) setWidgetValue(n, tx, st.value);
           }
           applyLatchMode(n);
+          mxApplySamplerGate();
           app.graph.setDirtyCanvas(true, true);
         }
       } catch (e) {}
