@@ -24,6 +24,10 @@ class Any(str):
     def __eq__(self, other):
         return True
 
+    # 定义 __eq__ 会让 Python 丢弃继承的 __hash__；不补回来则 Any 输出不可哈希，
+    # ComfyUI 执行缓存键失效 → 锁定文本没变也整链重跑
+    __hash__ = str.__hash__
+
     def __str__(self):
         return "*"
 

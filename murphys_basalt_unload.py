@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 r"""ComfyUI 节点：卸载本机 basalt 服务已加载的模型，等待若干秒后放行。
 
 参考 I:\Local-LLM\basalt\卸载当前模型.cmd 的实现：
@@ -22,6 +22,8 @@ class Any(str):
 
     def __ne__(self, other):
         return False
+
+    __hash__ = str.__hash__
 
 
 class BasaltUnload:
