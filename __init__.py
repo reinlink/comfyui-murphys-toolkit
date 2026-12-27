@@ -1,18 +1,25 @@
 # -*- coding: utf-8 -*-
 """Murphys Toolkit — ComfyUI 自制插件工具包。
 
-合并四个节点包，便于统一维护与发布：
+合并各节点模块，便于统一维护与发布：
 - Murphys 外部提示词增强 · 通用（技能 · 外部API）  —— ExternalPromptEnhancer
 - Murphys 自锁闩 · 通用（任意输入）               —— MurphysLatch
 - Murphys Basalt 卸载模型                         —— BasaltUnload（显存/内存释放闸门）
 - Murphys 深度清理显存与内存                       —— MurphysCleanMemory（easy cleanGpuUsed 增强克隆）
 - Murphys 切换（布尔输出）                         —— MurphysSwitchBool（原生切换 + 布尔输出）
 - Murphys 反向切换（布尔输出）                      —— MurphysRouteSwitch（反向切换：分流 + 布尔输出）
+- Murphys 实时 LoRA 加载器                        —— MurphysRealtimeLoraLoader（文件夹实时拉取 + 逐条开关/强度 + 总开关 + C站信息/触发词）
 
 服务端路由（提示词增强配套）：
 - GET  /externalprompt/skills
 - POST /externalprompt/import_skill  {name, content}
 - POST /externalprompt/models        {base_url, api_key}
+
+实时 LoRA 加载器路由：
+- POST /murphyslora/list_dir      {path}       → 页内文件夹窗口目录列举（空路径=盘符）
+- POST /murphyslora/scan          {folder}
+- POST /murphyslora/civitai       {path}
+- POST /murphyslora/trigger_words {paths}
 """
 
 import re
@@ -48,9 +55,13 @@ from .murphys_route_switch import (
     NODE_CLASS_MAPPINGS as _RS_MAP,
     NODE_DISPLAY_NAME_MAPPINGS as _RS_DISP,
 )
+from .murphys_lora_loader import (
+    NODE_CLASS_MAPPINGS as _LRL_MAP,
+    NODE_DISPLAY_NAME_MAPPINGS as _LRL_DISP,
+)
 
-NODE_CLASS_MAPPINGS = {**_ENH_MAP, **_LT_MAP, **_BS_MAP, **_CM_MAP, **_BSW_MAP, **_RS_MAP}
-NODE_DISPLAY_NAME_MAPPINGS = {**_ENH_DISP, **_LT_DISP, **_BS_DISP, **_CM_DISP, **_BSW_DISP, **_RS_DISP}
+NODE_CLASS_MAPPINGS = {**_ENH_MAP, **_LT_MAP, **_BS_MAP, **_CM_MAP, **_BSW_MAP, **_RS_MAP, **_LRL_MAP}
+NODE_DISPLAY_NAME_MAPPINGS = {**_ENH_DISP, **_LT_DISP, **_BS_DISP, **_CM_DISP, **_BSW_DISP, **_RS_DISP, **_LRL_DISP}
 WEB_DIRECTORY = "./web/js"
 
 __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS", "WEB_DIRECTORY"]

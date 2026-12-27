@@ -1,70 +1,61 @@
 # comfyui-murphys-toolkit · Murphys Toolkit
 
-ComfyUI 自制插件工具包（合并维护）。分类前缀 `Murphys Toolkit`，四个节点：
+ComfyUI 自制插件工具包（合并维护）。分类前缀 `Murphys Toolkit`。
 
 | 节点 | 类名 | 用途 |
 |---|---|---|
-| Murphys 外部提示词增强 · 通用（技能 · 外部API） | `ExternalPromptEnhancer` | 经 OpenAI 兼容 API 调用外部大模型，按 skill 把双区请求加工成结构化成品提示词 |
+| Murphys 外部提示词增强 · 通用（技能 · 外部API） | `ExternalPromptEnhancer` | 经 OpenAI 兼容 API 调外部大模型，按 skill 把双区请求加工成结构化成品提示词 |
 | Murphys 自锁闩 · 通用（任意输入） | `MurphysLatch` | 连发/单发闸门：任意类型输入的自锁冻结与复用 |
-| Murphys Basalt 卸载模型 | `BasaltUnload` | 节点真运行时（仅该节点被执行）卸载 basalt 已加载模型并等待显存释放，再直通下游 |
-| Murphys 深度清理显存与内存 | `MurphysCleanMemory` | easy cleanGpuUsed 增强克隆：全量卸模型+多轮 gc+显存缓存清理，可选清 easy-use/节点缓存（内存大头），直通下游 |
-| Murphys 切换（布尔输出） | `MurphysSwitchBool` | 原生 If/Else 切换 + 额外一路「当前所选布尔值」输出，供下游切换节点联动 |
-| Murphys 反向切换（布尔输出） | `MurphysRouteSwitch` | 正向的反向：一个数据输入，switch 决定数据走哪条输出路径，另附布尔输出联动 |
+| Murphys Basalt 卸载模型 | `BasaltUnload` | 节点真运行时卸载 basalt 模型并等待显存释放，再直通 |
+| Murphys 深度清理显存与内存 | `MurphysCleanMemory` | 全量卸模型 + 多轮 gc + 显存缓存清理，直通 |
+| Murphys 切换（布尔输出） | `MurphysSwitchBool` | 原生切换 + 额外「当前所选布尔值」输出，供下游联动 |
+| Murphys 反向切换（布尔输出） | `MurphysRouteSwitch` | 反向：switch 决定数据去向，另附布尔输出 |
+| Murphys 实时 LoRA 加载器 | `MurphysRealtimeLoraLoader` | 文件夹实时拉取、逐条开关/强度 + 总开关、C 站信息与触发词 |
 
 ## 安装
 
-1. 文件夹放进 `ComfyUI/custom_nodes/`（或 git clone）；
-2. 重启 ComfyUI。
+- **ComfyUI-Manager**：搜索 `Murphys Toolkit` 直接安装。
+- **手动**：克隆本仓库（或下载文件夹）放进 `ComfyUI/custom_nodes/`。
+- 装完重启 ComfyUI；改过前端 JS 后页面硬刷新（Ctrl+Shift+R）。
 
 ## 外部提示词增强
 
-- 技能驱动：`skills/<name>/SKILL.md` 作为系统提示词；内置 `krea2-prompt-fusion`；节点带「导入 skill」按钮。
-- 双区请求：`# tag 区` / `# 主要描述区` / `# 额外备注`，缺项即无，代词回指还原。
-- 动态图片输入图一…图十二：有图自动图生图模式。
-- 模型列表拉取（服务端代理免 CORS）、思考启用/档位联动、上下文预算守卫、think 块清理。
+- 技能驱动：`skills/<name>/SKILL.md` 作系统提示词；内置 `krea2-prompt-fusion`；节点带「导入 skill」按钮。
+- 双区请求（`# tag 区` / `# 主要描述区` / `# 额外备注`）；服务端代理拉模型列表；含预算守卫与 think 块清理；动态图片输入图一…图十二（有图自动图生图）。
 - 路由：`GET /externalprompt/skills`、`POST /externalprompt/import_skill`、`POST /externalprompt/models`。
+
+### 提示词请求整合子工作流
+
+`examples/prompt_request_subgraph.json` —— 在 ComfyUI 里直接打开。「提示词请求整合」子图把角色 tag / 画风 tag / 主要描述 / 额外备注拼成双区请求串，接增强节点的「请求文本」。依赖：核心 PrimitiveStringMultiline / ComfySwitchNode + JoinStringMulti（kjnodes）、GoohaiAnyExists（Goohaitools），缺则 Manager 安装。
+
+### 写自己的 skill
+
+`skills/<name>/` 放 `SKILL.md`（frontmatter + 正文），描述目标模型提示词格式与改写规则；参考内置 `krea2-prompt-fusion`。
 
 ## 自锁闩（连发 / 单发）
 
-- **启用自锁=关**：连发模式，每次排队原样直通（大抽卡）。
-- **启用自锁=开 + 自锁开关=关**：单发语义——直通本次输入并记录；执行完成后前端自动把「自锁开关」翻真。
-- **启用自锁=开 + 自锁开关=开**：复用冻结值（STRING 时「锁定文本」可手改且优先）；不直通新输入。
-- 不满意：手动把自锁开关切回关 → 下一轮重新捕获并再自动上锁。
-- `value` 为任意类型；MODEL/LATENT 等不可编辑输入时「锁定文本」自动隐藏。
-- 记录按节点 unique_id 隔离，进程内有效，重启清空。
+- 启用自锁=关：连发直通；自锁开 + 锁开关关：单发（直通并记录，跑完自动翻锁）；自锁开 + 锁开关开：复用冻结值。
+- `value` 任意类型；记录按节点 unique_id 隔离，重启清空。
 
-## Murphys 切换（布尔输出）
+## 切换 / 反向切换（布尔输出）
 
-- 核心 `ComfySwitchNode`（If/Else Switch）只输出被选中的数据源，没有布尔输出，下游切换节点拿不到「当前选了哪边」的信号，做不到联动。
-- 本节点 = 原生切换语义 + 多一路布尔输出：输入 `switch`（控件或连线）+ `on_true` / `on_false`（任意类型数据源）；输出 `数据输出`（被选中的数据源）+ `布尔输出`（当前所选的布尔值 = switch）。
-- **联动切换**：`布尔输出` 接多个下游切换节点（或任何布尔输入）的 `switch`，一处变动、下游同时变动；控件切换时也能把状态扇出（控件本身没有输出可接，这就是需要本节点的原因）。
-- 纯前馈、无内部状态：级联保持单向连线即可；接回自己或首尾成环的图 ComfyUI 会在校验阶段直接报错，节点内不做额外检测。
-- 与核心 Switch 的差别：非 lazy——两个数据源都连接时都会被上游执行（核心版只执行被选中的一支）。
+- `MurphysSwitchBool`：switch + on_true/on_false → 输出被选数据源 + 当前布尔值；布尔输出可接多个下游切换节点联动。
+- `MurphysRouteSwitch`：反向——switch 决定去向；三输出（真路 / 假路 / 布尔）。
+- 两者纯前馈：级联单向连线、成环校验报错；非 lazy（两个数据源都执行）。
 
-### Murphys 反向切换（布尔输出）
+## Basalt 卸载 / 深度清理
 
-- 正向节点是「switch 决定数据从哪进来」；反向节点（`MurphysRouteSwitch`）把决定来源的按钮改成决定**去向**：一个 `value` 数据输入（任意类型）+ `switch` 选择信号。
-- 输出三路：`数据输出·真`（switch 真时取 value，否则空）、`数据输出·假`（switch 假时取 value，否则空）、`布尔输出`（当前所选布尔值 = switch）。
-- 联动：`布尔输出` 同样可接多个下游切换节点（正向/反向都行）的 switch；数据只走被选中的那一条路径。
-- 同为纯前馈、无内部状态，成环约束与正向节点一致。
+- BasaltUnload：`POST /v1/unload` → 等待 N 秒 → 直通；仅图内真执行时卸载。
+- MurphysCleanMemory：easy cleanGpuUsed 增强克隆（全量卸 + 三轮 gc + 显存缓存清理）；可选清 easy-use TaggedCache（默认开）/ 核心执行缓存（默认关）；直通并打印显存/内存对比。
 
-## Basalt 卸载模型
+## 实时 LoRA 加载器
 
-`POST /v1/unload` 卸载 basalt 当前模型 → 等待 N 秒 → 直通。走默认输入缓存：输入文本变化（重抽）才真执行卸载，锁定复用时缓存跳过，不再以 NaN 污染下游缓存键。
-
-## 深度清理显存与内存
-
-`easy cleanGpuUsed` 的增强克隆：清理死模型句柄、全量卸载（`unload_all_models`）、三轮 gc、`soft_empty_cache` + `empty_cache`/`ipc_collect`。
-可选清空 easy-use 的 TaggedCache（默认开，等价 `remove_cache('*')`）与 ComfyUI 核心执行缓存（默认关——它释放内存最多，但会连节点复用缓存一起清掉）。
-ANY 直通，可插任意连线；控制台打印清理前后的显存/内存对比。
-
-## 示例：提示词请求整合子工作流
-
-`examples/prompt_request_subgraph.json` —— 在 ComfyUI 里直接打开（Open / 拖入画布）。含「提示词请求整合」子图（32 内部节点）：把角色 tag / 画风 tag / 主要描述 / 额外备注拼成双区请求串（`# tag 区：` → `  - 角色 tag：`、`  - 画风 tag：`，`# 主要描述区：`，`# 额外备注：`；空节自动跳过），对应内置 `krea2-prompt-fusion` 技能的输入约定。输出「整合请求输出」接外部提示词增强节点的「请求文本」。依赖：PrimitiveStringMultiline、ComfySwitchNode（核心内置）；JoinStringMulti（comfyui-kjnodes）、GoohaiAnyExists（Goohaitools-comfyui），缺则 Manager 安装。示例文案（角色/画风 tag、备注）已全部置空，仅保留格式模板与接口标签。
-
-## 写自己的 skill
-
-`skills/<name>/` 放 `SKILL.md`（frontmatter + 正文），描述目标模型提示词格式与改写规则；参考内置 `krea2-prompt-fusion`。
+- 「📁 选择文件夹…」页内文件夹窗口（面包屑 / 盘符 / 预填运行中实例的 loras）；选完或「🔄 拉取列表」实时拉取（递归）；列表只显示名称。
+- 每行：开关 + 强度（−/+ 步进、点数值输入、横拖连续调）；表头总开关全开/全关；列表超高滚动、不撑大节点。
+- 点行名称或 ⓘ 弹 C 站信息卡（960 宽、预览图单行横滚、trainedWords 点击复制）；不在 C 站改显本地元数据（触发词/作者/底模）。
+- 「✨ 获取触发词」：每 LoRA 一段、换行分隔填入编辑框（可改）；「清除触发词换行」开关只作用于输出（换行→「, 」）；内容从「触发词」输出口直通。
+- clip 可选输入：接上两侧照常施加；不接只施加模型侧 + CLIP 直通（控制台提醒）。
+- 路由：`POST /murphyslora/{scan,list_dir,civitai,trigger_words}`。
 
 ## License
 

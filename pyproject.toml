@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-murphys-toolkit"
-description = "Murphys Toolkit for ComfyUI: prompt enhancer, latch gate, basalt unload, VRAM/memory cleaner, and switch nodes."
-version = "1.3.0"
+description = "Murphys Toolkit for ComfyUI: prompt enhancer, latch gate, basalt unload, VRAM/memory cleaner, switch nodes, and a realtime multi-LoRA loader with Civitai info/trigger words."
+version = "1.6.2"
 license = { file = "LICENSE" }
 dependencies = []
 
