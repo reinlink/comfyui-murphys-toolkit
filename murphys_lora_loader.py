@@ -2,7 +2,8 @@
 """Murphys 实时 LoRA 加载器：文件夹实时拉取 + 逐条开关/强度 + 总开关 + C站(Civitai)信息与触发词。
 
 后端职责：
-- 节点执行：按前端面板状态（额外输入 lora_panel，由 web/js/murphys_lora_loader.js 自绘面板序列化）
+- 节点执行：按前端面板状态（lora_panel 额外输入 = JSON 字符串，由 web/js/murphys_lora_loader.js 自绘面板序列化；
+  已声明进 INPUT_TYPES.optional——comfy 执行器只把声明过的输入传给节点函数，未声明的会被静默丢弃）
   逐个加载启用的 LoRA。用绝对路径直载（comfy.utils.load_torch_file + comfy.sd.load_lora_for_models，
   与核心 LoraLoader 内部一致），绕过 folder_paths 解析，因此任意文件夹都可用。
 - 路由（导入时注册）：
@@ -15,6 +16,8 @@
 
 import asyncio
 import hashlib
+import json
+import logging
 import os
 import re
 from collections import Counter
@@ -394,6 +397,7 @@ class MurphysRealtimeLoraLoader:
             },
             "optional": {
                 "clip": ("CLIP", {"tooltip": "可选：接上则照常施加 LoRA 的文本编码器侧权重（触发词的关联就存在这一侧）；不接（CLIP 直连文本编码的旧接法）则只施加模型侧 + CLIP 直通，控制台会提醒。"}),
+                "lora_panel": ("STRING", {"default": "{}", "tooltip": "前端自绘面板序列化的 JSON 字符串（自动维护，无需手填）；后端解析后逐个加载启用的 LoRA。必须声明在 INPUT_TYPES 里，comfy 执行器才会把它传给节点函数（未声明的额外输入会被静默丢弃）。"}),
             },
         }
 
@@ -406,8 +410,17 @@ class MurphysRealtimeLoraLoader:
     SEARCH_ALIASES = ["lora", "lora loader", "实时 lora", "lora 加载器"]
 
     def load(self, model, clip=None, 文件夹="", 清除触发词换行=False, 触发词="", **kwargs):
-        panel = kwargs.get("lora_panel") or {}
-        rows = panel.get("rows") if isinstance(panel, dict) else None
+        panel = kwargs.get("lora_panel")
+        if isinstance(panel, str):
+            try:
+                panel = json.loads(panel)
+            except Exception:
+                panel = {}
+        if not isinstance(panel, dict):
+            panel = {}
+            if "lora_panel" not in kwargs:
+                logging.warning("[Murphys 实时 LoRA 加载器] lora_panel 没到后端 — 本次不会加载任何 LoRA")
+        rows = panel.get("rows")
         if not isinstance(rows, list):
             rows = []
         applied = 0
@@ -439,9 +452,11 @@ class MurphysRealtimeLoraLoader:
             if clip is None:
                 clip_missing = True
         if clip_missing and applied:
-            print("[Murphys 实时 LoRA 加载器] CLIP 未接：本次只施加了模型侧（LoRA 文本编码器侧权重被跳过）。")
+            logging.warning("[Murphys 实时 LoRA 加载器] CLIP 未接：本次只施加了模型侧（LoRA 文本编码器侧权重被跳过）。")
         if skipped:
-            print("[Murphys 实时 LoRA 加载器] 跳过（未找到或加载失败）: " + ", ".join(skipped[:8]))
+            logging.warning("[Murphys 实时 LoRA 加载器] 跳过（未找到或加载失败）: " + ", ".join(skipped[:8]))
+        if rows:
+            logging.info("[Murphys 实时 LoRA 加载器] 本次施加 %d 个 LoRA，跳过 %d 个", applied, len(skipped))
         out = 触发词 if isinstance(触发词, str) else ""
         if 清除触发词换行:
             out = _collapse_newlines(out)
@@ -469,7 +484,7 @@ class MurphysRealtimeLoraLoader:
         try:
             lora, metadata = comfy.utils.load_torch_file(path, safe_load=True, return_metadata=True)
         except Exception as e:
-            print("[Murphys 实时 LoRA 加载器] 加载失败 {} : {}".format(path, e))
+            logging.warning("[Murphys 实时 LoRA 加载器] 加载失败 {} : {}".format(path, e))
             return None, None
         _LAST_LORA = (path, lora, metadata)
         return lora, metadata

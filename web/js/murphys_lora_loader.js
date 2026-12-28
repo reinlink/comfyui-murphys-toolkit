@@ -2,13 +2,16 @@ import { app } from "../../scripts/app.js";
 
 // ============ Murphys 实时 LoRA 加载器 · 前端 ============
 // 面板自绘（rgthree Power Lora Loader 同款机制：type=custom widget + draw + mouse 命中区分发）；
-// 行状态序列化进 lora_panel 额外输入（随 API prompt 导出，后端 **kwargs 接收——rgthree 同款契约）。
+// 行状态序列化进 lora_panel 额外输入（随 API prompt 导出为 JSON 字符串）。注意：comfy 执行器只把声明在
+// Python INPUT_TYPES 里的输入传给节点函数，未声明的额外输入会被静默丢弃——lora_panel 因此必须声明（optional STRING）。
 // 列表超高滚动而非撑大节点：computeSize 随节点尺寸自适应，行区域 clip + 滚轮/滚动条拖拽。
 
 const NODE_TYPE = "MurphysRealtimeLoraLoader";
 const PANEL_NAME = "lora_panel";
 const FOLDER_WIDGET = "文件夹";
 const TRIGGER_WIDGET = "触发词";
+const CLEAR_WIDGET = "清除触发词换行";
+const BTN_ROW_H = 26;
 const ROW_H = 24;
 const HEADER_H = 30;
 const STATUS_H = 20;
@@ -122,6 +125,93 @@ function toggleAll(panel) {
   setDirty(panel._node);
 }
 
+// ============ 按钮行 widget（自绘：两个控件共享一行，省纵向空间；toggle 项绑定 this.value 并按布尔序列化） ============
+class ButtonRowWidget {
+  constructor(node, name, items) {
+    this._node = node;
+    this.name = name;
+    this.type = "custom";
+    this.options = {};
+    this._items = items; // [{label, action} 按钮 | {kind:"toggle", label} 开关]
+    this._value = false;
+    this.hover = -1;
+    this._hit = null;
+  }
+  get value() { return this._value; }
+  set value(v) { this._value = !!v; setDirty(this._node); }
+  serializeValue() { return this._items.some((it) => it.kind === "toggle") ? !!this._value : ""; }
+  computeLayoutSize() { return { minHeight: BTN_ROW_H, maxHeight: BTN_ROW_H, minWidth: 0, maxWidth: 1000000 }; }
+  draw(ctx, node, width, posY) {
+    const items = this._items;
+    const ch = this.computedHeight || BTN_ROW_H;
+    const h = clamp(ch, BTN_ROW_H, BTN_ROW_H + 10);
+    const y = posY + Math.max(0, (ch - h) / 2);
+    const txtColor = themeColor("WIDGET_TEXT_COLOR", "#ddd");
+    ctx.save();
+    ctx.font = "12px sans-serif";
+    ctx.textBaseline = "middle";
+    const pad = 8, gap = 8;
+    const total = Math.max(40, width - pad * 2);
+    const widths = [];
+    let used = 0;
+    for (const it of items) {
+      if (it.kind === "toggle") {
+        let lw = ctx.measureText(it.label).width + 4;
+        lw = Math.min(lw, Math.max(60, total * 0.55));
+        widths.push(28 + 8 + lw);
+        used += widths[widths.length - 1];
+      } else { widths.push(0); }
+    }
+    const nBtn = items.filter((it) => it.kind !== "toggle").length;
+    const btnW = nBtn ? Math.max(44, (total - gap * (items.length - 1) - used) / nBtn) : 0;
+    this._hit = [];
+    let x = pad;
+    items.forEach((it, i) => {
+      const w = it.kind === "toggle" ? widths[i] : btnW;
+      const hovered = this.hover === i;
+      if (it.kind === "toggle") {
+        const tg = { x: x, y: y + (h - 16) / 2, w: 28, h: 16 };
+        drawToggle(ctx, tg.x, tg.y, tg.w, tg.h, !!this._value, true);
+        ctx.fillStyle = txtColor;
+        ctx.textAlign = "left";
+        ctx.fillText(fitString(ctx, it.label, Math.max(10, w - 36)), tg.x + tg.w + 8, y + h / 2);
+      } else {
+        ctx.fillStyle = hovered ? "#3c3c46" : "#2e2e38";
+        roundRect(ctx, x, y, w, h, 5);
+        ctx.fill();
+        ctx.strokeStyle = hovered ? "#5a5a68" : "#45454f";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = "#ddd";
+        ctx.textAlign = "center";
+        ctx.fillText(fitString(ctx, it.label, w - 10), x + w / 2, y + h / 2 + 0.5);
+      }
+      this._hit.push([x - 2, y - 2, w + 4, h + 4]);
+      x += w + gap;
+    });
+    ctx.restore();
+  }
+  mouse(event, pos) {
+    const H = this._hit;
+    if (!H || !H.length) return false;
+    const inR = (r) => pos[0] >= r[0] && pos[0] <= r[0] + r[2] && pos[1] >= r[1] && pos[1] <= r[1] + r[3];
+    if (event.type !== "pointermove" && event.type !== "pointerdown") return false;
+    let i = -1;
+    for (let k = 0; k < H.length; k++) if (inR(H[k])) { i = k; break; }
+    if (event.type === "pointermove") {
+      if (i !== this.hover) { this.hover = i; setDirty(this._node); }
+      return false;
+    }
+    if (i >= 0) {
+      const it = this._items[i];
+      if (it.kind === "toggle") { this._value = !this._value; setDirty(this._node); }
+      else if (typeof it.action === "function") it.action();
+      return true;
+    }
+    return false;
+  }
+}
+
 // ============ 面板 widget（自绘：总开关 + 可滚动列表 + 状态行） ============
 class LoraPanelWidget {
   constructor(node) {
@@ -161,14 +251,18 @@ class LoraPanelWidget {
     this.scroll = clamp(this.scroll, 0, this.maxScroll());
   }
   get value() { return this._value; }
+  // JSON 字符串序列化：lora_panel 声明为 STRING 后，comfy 校验器会对字面量做 str(val) 强转，
+  // 对象会变成 Python repr（json 不可解析）——统一走 JSON 字符串，后端 json.loads 还原
   serializeValue(node, index) {
-    return {
+    return JSON.stringify({
       rows: this.rows.map((r) => ({ name: r.name, rel: r.rel, path: r.path, on: r.on !== false, strength: r.strength })),
-    };
+    });
   }
+  // 状态行只在有内容/处理中时占高；空闲时列表延伸到底部槽底，消除列表下方的空档
+  _statusH() { return this.status || this.busy ? STATUS_H : 0; }
   _listH() {
     const base = this._lastH || (HEADER_H + MIN_ROWS * ROW_H + STATUS_H);
-    return Math.max(ROW_H, base - HEADER_H - STATUS_H - 8);
+    return Math.max(ROW_H, base - HEADER_H - 8 - this._statusH());
   }
   maxScroll() { return Math.max(0, this.rows.length * ROW_H - this._listH()); }
   scrollBy(delta) {
@@ -176,6 +270,11 @@ class LoraPanelWidget {
     if (m <= 0) return;
     this.scroll = clamp(this.scroll + delta, 0, m);
     setDirty(this._node);
+  }
+  // 滚轮步长：按当前可见行数算（可见行的 1/4，夹在 1-8 行）——节点缩小时步长同步变小，不会跳过模型
+  wheelStepPx(listH) {
+    const visible = Math.max(1, Math.floor((listH || this._listH()) / ROW_H));
+    return clamp(Math.ceil(visible / 4), 1, 8) * ROW_H;
   }
   setStatus(msg, bad) {
     this.status = String(msg == null ? "" : msg);
@@ -221,7 +320,7 @@ class LoraPanelWidget {
     ctx.fillText(rows.length ? onCount + "/" + rows.length + " 启用（点开关全开/全关）" : "总开关（拉取列表后可用）", tg.x + tg.w + 8, tg.y + tg.h / 2);
     this._hit = {
       header: { toggle: [tg.x - 4, tg.y - 5, tg.w + 8, tg.h + 10] },
-      list: { x: 8, y: hy + HEADER_H + 2, w: Math.max(40, width - 18), h: Math.max(ROW_H, H - HEADER_H - STATUS_H - 8) },
+      list: { x: 8, y: hy + HEADER_H + 2, w: Math.max(40, width - 18), h: Math.max(ROW_H, H - HEADER_H - 8 - this._statusH()) },
       rows: [],
       scrollbar: null,
     };
@@ -708,11 +807,14 @@ function bindWheelScroll() {
         const localY = gy - n.pos[1];
         if (localY < Ly.y || localY > Ly.y + Ly.h) continue;
         let d = e.deltaY;
+        let snap = e.deltaMode !== 0; // 行/页模式：按计算步长翻
         if (e.deltaMode === 1) d *= 16;
         else if (e.deltaMode === 2) d *= Ly.h;
-        if (!d && e.deltaX) d = e.deltaX;
+        if (!d && e.deltaX) { d = e.deltaX; snap = false; }
         if (!d) return;
-        panel.scrollBy(d);
+        // 鼠标滚轮（大步长单次增量）按「可见行数算出的步长」翻；触控板连续小增量保持像素跟手
+        if (!snap && Math.abs(d) < 50) panel.scrollBy(d);
+        else panel.scrollBy(Math.sign(d) * panel.wheelStepPx(Ly.h));
         e.preventDefault();
         e.stopPropagation();
         if (e.stopImmediatePropagation) e.stopImmediatePropagation();
@@ -723,7 +825,7 @@ function bindWheelScroll() {
 }
 bindWheelScroll();
 
-// ============ widget 装配：canonical 顺序 [文件夹, 📁选择文件夹, 🔄拉取列表, 面板, ✨获取触发词, 清除触发词换行, 触发词] ============
+// ============ widget 装配：canonical 顺序 [文件夹, btn_row(📁选择文件夹+🔄拉取列表), 面板, 清除触发词换行行(✨获取触发词+开关), 触发词] ============
 function insertWidgetAt(node, widget, index) {
   const ws = node.widgets || [];
   const wv = node.widgets_values;
@@ -737,19 +839,44 @@ function insertWidgetAt(node, widget, index) {
   ws.splice(idx, 0, widget);
   if (Array.isArray(wv)) wv.splice(idx, 0, placeholder);
 }
+// 孤儿连接点清理：被自绘 widget 接管的声明式输入（lora_panel / 清除触发词换行）的槽若残留，
+// 会漂在错误高度成一个野点。仅在槽未接线、且其后的槽也都没接线时移除（避免 splice 移位弄断已有连线）。
+function removeOrphanInputSlot(node, name) {
+  const inputs = node.inputs || [];
+  const ii = inputs.findIndex((s) => s && s.name === name);
+  if (ii < 0) return;
+  if (inputs[ii].link != null) return;
+  if (inputs.slice(ii + 1).some((s) => s && s.link != null)) return;
+  inputs.splice(ii, 1);
+  setDirty(node);
+}
 function ensureExtras(node) {
   const ws = node.widgets || [];
-  if (ws.some((w) => w.name === PANEL_NAME)) return findPanel(node);
   const folderIdx = ws.findIndex((w) => w.name === FOLDER_WIDGET);
+  // 移除 INPUT_TYPES 声明带来的 DOM 控件（lora_panel / 清除触发词换行）及其孤儿输入槽：
+  // 由自绘面板与自绘行二接管绘制和序列化（widget 名不变，Python 按名接收）
+  for (const name of [PANEL_NAME, CLEAR_WIDGET]) {
+    const di = ws.findIndex((w) => w.name === name && w.type !== "custom");
+    if (di >= 0) {
+      ws.splice(di, 1);
+      if (Array.isArray(node.widgets_values) && di < node.widgets_values.length) node.widgets_values.splice(di, 1);
+    }
+    removeOrphanInputSlot(node, name);
+  }
+  if (ws.some((w) => w.name === PANEL_NAME)) return findPanel(node);
   if (folderIdx < 0) return null; // INPUT widget 尚未就绪
-  const btnPick = node.addWidget("button", "📁 选择文件夹…", "", () => { openFolderPickerModal(node); });
-  const btnScan = node.addWidget("button", "🔄 拉取列表", "", () => { doScan(node); });
+  const row1 = new ButtonRowWidget(node, "btn_row", [
+    { label: "📁 选择文件夹…", action: () => openFolderPickerModal(node) },
+    { label: "🔄 拉取列表", action: () => doScan(node) },
+  ]);
   const panel = node.addCustomWidget(new LoraPanelWidget(node));
-  const btnTrig = node.addWidget("button", "✨ 获取触发词", "", () => { doGetTriggerWords(node); });
-  insertWidgetAt(node, btnPick, folderIdx + 1);
-  insertWidgetAt(node, btnScan, folderIdx + 2);
-  insertWidgetAt(node, panel, folderIdx + 3);
-  insertWidgetAt(node, btnTrig, folderIdx + 4);
+  const row2 = new ButtonRowWidget(node, CLEAR_WIDGET, [
+    { label: "✨ 获取触发词", action: () => doGetTriggerWords(node) },
+    { kind: "toggle", label: "清除触发词换行" },
+  ]);
+  insertWidgetAt(node, row1, folderIdx + 1);
+  insertWidgetAt(node, panel, folderIdx + 2);
+  insertWidgetAt(node, row2, folderIdx + 3);
   capTriggerBox(node);
   setDirty(node);
   return panel;
@@ -783,20 +910,29 @@ function repairValues(node, saved) {
   const folderW = byName(FOLDER_WIDGET);
   const twW = byName(TRIGGER_WIDGET);
   const panel = findPanel(node);
-  // 不依赖固定下标：面板=首个含 rows 的对象；触发词=最后一个字符串（兼容旧 5 槽与新 6 槽存档）
+  // 不依赖固定下标：面板=首个含 rows 的对象或 JSON 字符串；触发词=最后一个字符串；布尔=首个 boolean（兼容旧 7 槽/新 5 槽/JSON 序列化存档）
   let panelV = { rows: [] };
-  for (const v of saved) if (v && typeof v === "object" && Array.isArray(v.rows)) { panelV = v; break; }
+  for (const v of saved) {
+    let o = v;
+    if (typeof o === "string") {
+      const s = o.trim();
+      if (!s.startsWith("{")) continue;
+      try { o = JSON.parse(s); } catch (_) { continue; }
+    }
+    if (o && typeof o === "object" && Array.isArray(o.rows)) { panelV = o; break; }
+  }
   const folderV = typeof saved[0] === "string" ? saved[0] : "";
   let triggerV = "";
   for (let i = saved.length - 1; i >= 0; i--) if (typeof saved[i] === "string") { triggerV = saved[i]; break; }
+  let clearV = false;
+  for (const v of saved) if (typeof v === "boolean") { clearV = v; break; }
   if (folderW) setWidgetValue(node, folderW, folderV);
   if (twW) setWidgetValue(node, twW, triggerV);
   if (panel) panel.value = panelV;
-  const swW = byName("清除触发词换行");
-  const swV = typeof saved[5] === "boolean" ? saved[5] : false;
-  if (swW) setWidgetValue(node, swW, swV);
-  if ((node.widgets || []).length === 7) {
-    node.widgets_values = [folderV, "", "", panel ? panel.serializeValue(node, 3) : panelV, "", swV, triggerV];
+  const swW = byName(CLEAR_WIDGET);
+  if (swW) setWidgetValue(node, swW, clearV);
+  if ((node.widgets || []).length === 5) {
+    node.widgets_values = [folderV, "", panel ? panel.serializeValue(node, 2) : panelV, clearV, triggerV];
   }
 }
 
